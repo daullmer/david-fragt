@@ -1,31 +1,47 @@
 services:
   mongodb:
+    container_name: david-fragt-mongodb
     image: mongo:7
     restart: unless-stopped
+    networks:
+      - default
     volumes:
       - mongo-data:/data/db
 
   backend:
     image: ghcr.io/daullmer/david-fragt/backend:latest
     restart: unless-stopped
-    ports:
-      - "8080:8080"
     environment:
       MONGODB_URI: mongodb://mongodb:27017/davidfragt
-      JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGINS: ${CORS_ORIGINS}
     depends_on:
       - mongodb
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.david-fragt-backend.rule=Host(`${BACKEND_DOMAIN}`)"
+      - "traefik.http.services.david-fragt-backend.loadbalancer.server.port=8080"
 
   frontend:
     image: ghcr.io/daullmer/david-fragt/frontend:latest
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     environment:
       NEXT_PUBLIC_API_URL: ${API_URL}
     depends_on:
       - backend
+    networks:
+      - default
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.david-fragt-frontend.rule=Host(`${FRONTEND_DOMAIN}`)"
+      - "traefik.http.services.david-fragt-frontend.loadbalancer.server.port=3000"
 
 volumes:
   mongo-data:
+
+networks:
+  traefik:
+    external: true

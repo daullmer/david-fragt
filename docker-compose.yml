@@ -12,7 +12,6 @@ services:
       - "8080:8080"
     environment:
       MONGODB_URI: mongodb://mongodb:27017/davidfragt
-      JWT_SECRET: dev-secret-change-me-in-production-minimum-32-chars
       CORS_ORIGINS: http://localhost:3000
     depends_on:
       - mongodb
