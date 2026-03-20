@@ -17,7 +17,7 @@ db.categories.drop();
 db.categories.insertMany(categories);
 
 const catMap = {};
-categories.forEach(c => { catMap[c.slug] = c._id; });
+categories.forEach(c => { catMap[c.slug] = c._id.toHexString(); });
 
 // Questions
 const questions = [
