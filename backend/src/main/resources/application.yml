@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: david-fragt-backend
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/davidfragt}
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-this-is-a-minimum-32-char-secret}
+    expiration-ms: 86400000
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:3000}

@@ -1,0 +1,11 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/davidfragt-test
+
+app:
+  jwt:
+    secret: test-secret-key-that-is-at-least-32-characters-long
+    expiration-ms: 86400000
+  cors:
+    allowed-origins: http://localhost:3000
