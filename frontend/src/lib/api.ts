@@ -7,7 +7,7 @@ async function getApiUrl(): Promise<string> {
     return process.env.API_URL || "http://backend:8080";
   }
   if (clientApiUrl !== null) return clientApiUrl;
-  const res = await fetch("/api/__config");
+  const res = await fetch("/api/config");
   const config = await res.json();
   const url: string = config.apiUrl || "";
   clientApiUrl = url;
