@@ -1,13 +1,11 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Category } from "@/lib/types";
 import { getCategories, submitQuestion } from "@/lib/api";
 
 export default function EinreichenClient() {
-  const { data: session, status } = useSession();
   const [categories, setCategories] = useState<Category[]>([]);
   const [text, setText] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -26,12 +24,12 @@ export default function EinreichenClient() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!session?.accessToken || !text.trim() || !categoryId) return;
+    if (!text.trim() || !categoryId) return;
 
     setSubmitting(true);
     setError(null);
     try {
-      await submitQuestion(session.accessToken, text.trim(), categoryId);
+      await submitQuestion(text.trim(), categoryId);
       setSuccess(true);
       setText("");
     } catch {
@@ -56,13 +54,7 @@ export default function EinreichenClient() {
           </Link>
         </div>
 
-        {status === "unauthenticated" && (
-          <p className="text-center text-gray-500 dark:text-gray-400 py-12">
-            Melde dich an, um eine Frage einzureichen.
-          </p>
-        )}
-
-        {session && success && (
+        {success ? (
           <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 text-center">
             <p className="text-green-700 dark:text-green-300 text-lg font-medium">
               Danke! Deine Frage wurde eingereicht.
@@ -77,7 +69,68 @@ export default function EinreichenClient() {
               Noch eine Frage einreichen
             </button>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <label
+                htmlFor="category"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
+                Kategorie
+              </label>
+              <select
+                id="category"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.icon} {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="question"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
+                Deine Frage
+              </label>
+              <textarea
+                id="question"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Was würdest du tun, wenn…?"
+                rows={4}
+                maxLength={500}
+                required
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white placeholder:text-gray-400 resize-none"
+              />
+              <p className="text-xs text-gray-400 mt-1 text-right">
+                {text.length}/500
+              </p>
+            </div>
+
+            {error && (
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting || !text.trim()}
+              className="w-full px-6 py-3 bg-indigo-600 text-white rounded-full font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50"
+            >
+              {submitting ? "Wird eingereicht…" : "Frage einreichen"}
+            </button>
+          </form>
         )}
+      </div>
+    </div>
+  );
+}
 
         {session && !success && (
           <form onSubmit={handleSubmit} className="space-y-6">

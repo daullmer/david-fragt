@@ -1,4 +1,4 @@
-import { AuthResponse, Category, Question, User } from "./types";
+import { Category, Question } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -8,10 +8,6 @@ async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
     throw new Error(`API error: ${res.status} ${res.statusText}`);
   }
   return res.json() as Promise<T>;
-}
-
-function authHeaders(token: string): HeadersInit {
-  return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
 }
 
 // --- Public ---
@@ -47,64 +43,106 @@ export async function getDailyQuestion(): Promise<Question | null> {
   }
 }
 
-// --- Auth ---
-
-export async function loginWithGoogle(
-  email: string,
-  name: string,
-  avatarUrl?: string | null
-): Promise<AuthResponse> {
-  return fetchApi<AuthResponse>("/api/auth/google", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, name, avatarUrl }),
-  });
-}
-
-// --- Authenticated ---
-
-export async function getMe(token: string): Promise<User> {
-  return fetchApi<User>("/api/me", { headers: authHeaders(token) });
-}
-
-export async function getMyFavorites(token: string): Promise<Question[]> {
-  return fetchApi<Question[]>("/api/me/favorites", { headers: authHeaders(token) });
-}
-
 export async function voteQuestion(
-  token: string,
   questionId: string,
   direction: "UP" | "DOWN"
 ): Promise<Question> {
   return fetchApi<Question>(`/api/questions/${encodeURIComponent(questionId)}/vote`, {
     method: "POST",
-    headers: authHeaders(token),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ direction }),
   });
 }
 
-export async function toggleFavorite(
-  token: string,
-  questionId: string
-): Promise<void> {
-  await fetch(`${API_URL}/api/questions/${encodeURIComponent(questionId)}/favorite`, {
-    method: "POST",
-    headers: authHeaders(token),
-  });
-}
-
 export async function submitQuestion(
-  token: string,
   text: string,
   categoryId: string
 ): Promise<Question> {
   return fetchApi<Question>("/api/questions/submit", {
     method: "POST",
-    headers: authHeaders(token),
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, categoryId }),
   });
 }
 
-export async function getMySubmissions(token: string): Promise<Question[]> {
-  return fetchApi<Question[]>("/api/questions/mine", { headers: authHeaders(token) });
+// --- Admin ---
+
+export async function getAdminQuestions(): Promise<Question[]> {
+  return fetchApi<Question[]>("/api/admin/questions");
+}
+
+export async function getPendingQuestions(): Promise<Question[]> {
+  return fetchApi<Question[]>("/api/admin/questions/pending");
+}
+
+export async function reviewQuestion(
+  id: string,
+  approved: boolean,
+  note?: string
+): Promise<Question> {
+  return fetchApi<Question>(`/api/admin/questions/${encodeURIComponent(id)}/review`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ approved, note }),
+  });
+}
+
+export async function createQuestion(
+  text: string,
+  categoryId: string,
+  status: string = "PUBLISHED"
+): Promise<Question> {
+  return fetchApi<Question>("/api/admin/questions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, categoryId, status }),
+  });
+}
+
+export async function updateQuestion(
+  id: string,
+  data: Partial<Question>
+): Promise<Question> {
+  return fetchApi<Question>(`/api/admin/questions/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteQuestion(id: string): Promise<void> {
+  await fetch(`${API_URL}/api/admin/questions/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function createCategory(data: {
+  name: string;
+  slug: string;
+  description: string;
+  icon?: string;
+  sortOrder?: number;
+}): Promise<Category> {
+  return fetchApi<Category>("/api/admin/categories", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateCategory(
+  id: string,
+  data: Partial<Category>
+): Promise<Category> {
+  return fetchApi<Category>(`/api/admin/categories/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteCategory(id: string): Promise<void> {
+  await fetch(`${API_URL}/api/admin/categories/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }

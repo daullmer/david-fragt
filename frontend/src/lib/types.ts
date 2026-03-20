@@ -37,8 +37,3 @@ export interface User {
   avatarUrl: string | null;
   role: string;
 }
-
-export interface AuthResponse {
-  token: string;
-  user: User;
-}

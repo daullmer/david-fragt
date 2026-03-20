@@ -1,11 +1,7 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import QuestionCard from "@/components/QuestionCard";
 import { Question } from "@/lib/types";
-
-vi.mock("next-auth/react", () => ({
-  useSession: () => ({ data: null, status: "unauthenticated" }),
-}));
 
 const mockQuestion: Question = {
   id: "1",

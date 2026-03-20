@@ -9,9 +9,6 @@ server:
   port: 8080
 
 app:
-  jwt:
-    secret: ${JWT_SECRET:change-me-in-production-this-is-a-minimum-32-char-secret}
-    expiration-ms: 86400000
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:3000}
 

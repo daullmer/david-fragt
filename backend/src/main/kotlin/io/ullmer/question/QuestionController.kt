@@ -1,11 +1,9 @@
 package io.ullmer.question
 
 import io.ullmer.category.CategoryService
-import io.ullmer.user.User
 import io.ullmer.user.VoteDirection
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
-import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 
 data class VoteRequest(val direction: VoteDirection)
@@ -63,37 +61,17 @@ class QuestionController(
     @PostMapping("/{id}/vote")
     fun vote(
         @PathVariable id: String,
-        @RequestBody request: VoteRequest,
-        @AuthenticationPrincipal user: User
+        @RequestBody request: VoteRequest
     ): ResponseEntity<Question> {
-        log.info("Vote {} on questionId={} by userId={}", request.direction, id, user.id)
-        val updated = questionService.vote(id, user, request.direction)
+        log.info("Vote {} on questionId={}", request.direction, id)
+        val updated = questionService.vote(id, request.direction)
         return ResponseEntity.ok(updated)
     }
 
-    @PostMapping("/{id}/favorite")
-    fun toggleFavorite(
-        @PathVariable id: String,
-        @AuthenticationPrincipal user: User
-    ): ResponseEntity<Map<String, Boolean>> {
-        log.info("Toggle favorite questionId={} by userId={}", id, user.id)
-        val isFavorite = questionService.toggleFavorite(id, user)
-        return ResponseEntity.ok(mapOf("favorite" to isFavorite))
-    }
-
     @PostMapping("/submit")
-    fun submit(
-        @RequestBody request: SubmitRequest,
-        @AuthenticationPrincipal user: User
-    ): ResponseEntity<Question> {
-        log.info("Question submitted by userId={} categoryId={}", user.id, request.categoryId)
-        val question = questionService.submit(request.text, request.categoryId, user.id!!)
+    fun submit(@RequestBody request: SubmitRequest): ResponseEntity<Question> {
+        log.info("Question submitted for categoryId={}", request.categoryId)
+        val question = questionService.submit(request.text, request.categoryId)
         return ResponseEntity.status(201).body(question)
-    }
-
-    @GetMapping("/mine")
-    fun getMine(@AuthenticationPrincipal user: User): ResponseEntity<List<Question>> {
-        log.debug("GET /mine for userId={}", user.id)
-        return ResponseEntity.ok(questionService.findBySubmittedBy(user.id!!))
     }
 }
