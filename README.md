@@ -67,7 +67,6 @@ cd frontend && npm test
 1. Create a `.env` file:
 
 ```env
-GITHUB_REPO=your-user/david-fragt
 JWT_SECRET=your-secure-secret-minimum-32-characters
 CORS_ORIGINS=https://your-domain.com
 API_URL=https://api.your-domain.com

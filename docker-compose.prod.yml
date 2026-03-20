@@ -6,7 +6,7 @@ services:
       - mongo-data:/data/db
 
   backend:
-    image: ghcr.io/${GITHUB_REPO}/backend:latest
+    image: ghcr.io/daullmer/david-fragt/backend:latest
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -18,7 +18,7 @@ services:
       - mongodb
 
   frontend:
-    image: ghcr.io/${GITHUB_REPO}/frontend:latest
+    image: ghcr.io/daullmer/david-fragt/frontend:latest
     restart: unless-stopped
     ports:
       - "3000:3000"
