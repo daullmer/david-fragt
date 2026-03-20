@@ -22,12 +22,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const publicApiUrl = process.env.PUBLIC_API_URL || "";
+
   return (
     <html
       lang="de"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.__API_URL__=${JSON.stringify(publicApiUrl)};`,
+          }}
+        />
         {children}
       </body>
     </html>

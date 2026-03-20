@@ -1,11 +1,17 @@
 import { Category, Question } from "./types";
 
+declare global {
+  interface Window {
+    __API_URL__?: string;
+  }
+}
+
 // Server-side: call the backend directly via the internal Docker hostname.
-// Client-side: use a relative URL — the Next.js server rewrites /api/* to the backend.
+// Client-side: use the public backend URL injected at runtime by the server.
 const API_URL =
   typeof window === "undefined"
     ? (process.env.API_URL || "http://backend:8080")
-    : "";
+    : (window.__API_URL__ ?? "");
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
