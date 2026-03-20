@@ -7,4 +7,5 @@ interface QuestionRepository : MongoRepository<Question, String> {
     fun findByStatusAndCategoryId(status: QuestionStatus, categoryId: String): List<Question>
     fun findByStatus(status: QuestionStatus): List<Question>
     fun findByDailyDate(dailyDate: LocalDate): Question?
+    fun findBySubmittedBy(submittedBy: String): List<Question>
 }

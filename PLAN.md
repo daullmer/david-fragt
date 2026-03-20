@@ -40,7 +40,7 @@ david-fragt/
 │   │       ├── category/     # Category model, repo, service, controller
 │   │       ├── question/     # Question model, repo, service, controller
 │   │       ├── auth/         # Auth controllers, JWT/session handling
-│   │       ├── submission/   # User question submissions + moderation queue
+│   │       │                 # (Submissions merged into Question model)
 │   │       ├── admin/        # Admin dashboard API, user/role management
 │   │       ├── daily/        # Question-of-the-day scheduling + push
 │   │       └── push/         # Web Push subscription + notification service
@@ -90,7 +90,7 @@ david-fragt/
   _id: ObjectId,
   categoryId: ObjectId,      // ref → categories
   text: String,              // "Flugzeug: Gang, Mitte oder Fenster?"
-  status: Enum,              // APPROVED | PENDING | REJECTED
+  status: Enum,              // PUBLISHED | PENDING | REJECTED
   submittedBy: ObjectId?,    // ref → users (null if seeded by admin)
   votesUp: Int,
   votesDown: Int,
@@ -98,8 +98,11 @@ david-fragt/
     { question: String, answer: String }
   ],
   dailyDate: Date?,          // when it was/will be featured
+  reviewedBy: ObjectId?,     // ref → users (admin/mod who reviewed)
+  reviewNote: String?,       // reason for rejection
   createdAt: DateTime,
-  publishedAt: DateTime?
+  publishedAt: DateTime?,
+  reviewedAt: DateTime?
 }
 ```
 
@@ -120,20 +123,7 @@ david-fragt/
 }
 ```
 
-### `submissions`
-```
-{
-  _id: ObjectId,
-  questionText: String,
-  categoryId: ObjectId,
-  submittedBy: ObjectId,     // ref → users
-  status: Enum,              // PENDING | APPROVED | REJECTED
-  reviewedBy: ObjectId?,     // ref → users (admin)
-  reviewNote: String?,
-  createdAt: DateTime,
-  reviewedAt: DateTime?
-}
-```
+*(Submissions are merged into the `questions` collection — user-submitted questions start with status `PENDING` and include `reviewedBy`, `reviewNote`, `reviewedAt` fields.)*
 
 ---
 
@@ -183,13 +173,13 @@ david-fragt/
 13. ✅ Seed script (6 categories, 50 German questions)
 14. ✅ README
 
-### Phase 2 — Auth + User Features
-15. Backend: Spring Security JWT validation (proper implementation)
-16. Frontend: NextAuth.js setup (Google OAuth)
-17. Backend + Frontend: Voting (upvote/downvote)
-18. Backend + Frontend: Favorites
-19. Backend + Frontend: Question submission + pending state
-20. Unit tests for auth, voting, favorites, submissions
+### Phase 2 — Auth + User Features ✅ COMPLETE
+15. ✅ Backend: JWT auth (JwtTokenProvider, JwtAuthenticationFilter, AuthController, SecurityConfig)
+16. ✅ Frontend: NextAuth.js v5 setup (Google OAuth) + SessionProvider + UserMenu
+17. ✅ Backend + Frontend: Voting (upvote/downvote toggle with $inc)
+18. ✅ Backend + Frontend: Favorites (toggle + /favoriten page)
+19. ✅ Backend + Frontend: Question submission (/einreichen) — merged into Question model
+20. ✅ Backend: 22 unit tests (JWT, User, Question with submit/review). Frontend: 6 tests passing.
 
 ### Phase 3 — Admin Dashboard
 21. Backend: Admin API (CRUD questions, categories, moderation queue, user/role mgmt, FAQ editing)
@@ -224,8 +214,9 @@ david-fragt/
 - Anonymous users can browse; login required for voting, favorites, submissions
 
 ### Moderation Flow
-- User submits question → `submissions` collection (status: PENDING)
-- Admin sees queue in dashboard → approves (creates `question` with APPROVED) or rejects
+- User submits question → `questions` collection (status: PENDING)
+- Admin sees queue in dashboard → reviews: approve (status → PUBLISHED) or reject (status → REJECTED)
+- Review fields: `reviewedBy`, `reviewNote`, `reviewedAt` stored on the question itself
 - Optional: push notification to submitter on approval
 
 ### Voting

@@ -19,10 +19,26 @@ export interface Question {
   text: string;
   status: "PUBLISHED" | "PENDING" | "REJECTED";
   submittedBy: string | null;
-  upvotes: number;
-  downvotes: number;
+  votesUp: number;
+  votesDown: number;
   faqs: Faq[];
   dailyDate: string | null;
+  reviewedBy: string | null;
+  reviewNote: string | null;
   createdAt: string;
   publishedAt: string | null;
+  reviewedAt: string | null;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl: string | null;
+  role: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
 }

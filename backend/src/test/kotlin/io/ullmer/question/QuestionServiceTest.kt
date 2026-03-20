@@ -1,6 +1,7 @@
 package io.ullmer.question
 
 import io.ullmer.question.QuestionStatus.PUBLISHED
+import io.ullmer.user.UserRepository
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.*
@@ -13,8 +14,9 @@ import java.util.Optional
 class QuestionServiceTest {
 
     private val questionRepository = mockk<QuestionRepository>()
+    private val userRepository = mockk<UserRepository>()
     private val mongoTemplate = mockk<MongoTemplate>()
-    private val questionService = QuestionService(questionRepository, mongoTemplate)
+    private val questionService = QuestionService(questionRepository, userRepository, mongoTemplate)
 
     @Test
     fun `findById returns question when found`() {
@@ -68,5 +70,41 @@ class QuestionServiceTest {
 
         assertNotNull(result)
         assertEquals("Zufällige Frage", result!!.text)
+    }
+
+    @Test
+    fun `submit creates pending question`() {
+        every { questionRepository.save(any()) } answers { firstArg() }
+
+        val result = questionService.submit("New question?", "cat1", "user1")
+
+        assertEquals("New question?", result.text)
+        assertEquals(QuestionStatus.PENDING, result.status)
+        assertEquals("user1", result.submittedBy)
+    }
+
+    @Test
+    fun `review approves question`() {
+        val question = Question(id = "1", categoryId = "cat1", text = "Q?", status = QuestionStatus.PENDING)
+        every { questionRepository.findById("1") } returns Optional.of(question)
+        every { questionRepository.save(any()) } answers { firstArg() }
+
+        val result = questionService.review("1", "admin1", approved = true, note = "Good")
+
+        assertEquals(PUBLISHED, result.status)
+        assertEquals("admin1", result.reviewedBy)
+        assertNotNull(result.publishedAt)
+    }
+
+    @Test
+    fun `review rejects question`() {
+        val question = Question(id = "1", categoryId = "cat1", text = "Q?", status = QuestionStatus.PENDING)
+        every { questionRepository.findById("1") } returns Optional.of(question)
+        every { questionRepository.save(any()) } answers { firstArg() }
+
+        val result = questionService.review("1", "admin1", approved = false)
+
+        assertEquals(QuestionStatus.REJECTED, result.status)
+        assertNull(result.publishedAt)
     }
 }

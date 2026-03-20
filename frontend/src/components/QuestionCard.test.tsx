@@ -1,7 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import QuestionCard from "@/components/QuestionCard";
 import { Question } from "@/lib/types";
+
+vi.mock("next-auth/react", () => ({
+  useSession: () => ({ data: null, status: "unauthenticated" }),
+}));
 
 const mockQuestion: Question = {
   id: "1",
@@ -9,8 +13,8 @@ const mockQuestion: Question = {
   text: "Gang, Mitte oder Fenster?",
   status: "PUBLISHED",
   submittedBy: null,
-  upvotes: 5,
-  downvotes: 1,
+  votesUp: 5,
+  votesDown: 1,
   faqs: [
     {
       question: "Mit wem bin ich unterwegs?",
@@ -18,8 +22,11 @@ const mockQuestion: Question = {
     },
   ],
   dailyDate: null,
+  reviewedBy: null,
+  reviewNote: null,
   createdAt: "2026-01-01T00:00:00Z",
   publishedAt: "2026-01-01T00:00:00Z",
+  reviewedAt: null,
 };
 
 describe("QuestionCard", () => {

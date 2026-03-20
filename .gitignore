@@ -24,3 +24,4 @@ mongo-data/
 .env
 .env.local
 .env.*.local
+backend/.kotlin/

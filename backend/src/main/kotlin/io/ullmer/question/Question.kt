@@ -21,10 +21,13 @@ data class Question(
     val text: String,
     val status: QuestionStatus = QuestionStatus.PENDING,
     val submittedBy: String? = null,
-    val upvotes: Int = 0,
-    val downvotes: Int = 0,
+    val votesUp: Int = 0,
+    val votesDown: Int = 0,
     val faqs: List<Faq> = emptyList(),
     val dailyDate: LocalDate? = null,
+    val reviewedBy: String? = null,
+    val reviewNote: String? = null,
     val createdAt: Instant = Instant.now(),
-    val publishedAt: Instant? = null
+    val publishedAt: Instant? = null,
+    val reviewedAt: Instant? = null
 )
