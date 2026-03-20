@@ -9,8 +9,9 @@ async function getApiUrl(): Promise<string> {
   if (clientApiUrl !== null) return clientApiUrl;
   const res = await fetch("/api/__config");
   const config = await res.json();
-  clientApiUrl = config.apiUrl || "";
-  return clientApiUrl;
+  const url: string = config.apiUrl || "";
+  clientApiUrl = url;
+  return url;
 }
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
