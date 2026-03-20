@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   description: "Fragen, die zum Reden bringen.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,12 +31,14 @@ export default function RootLayout({
       lang="de"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `window.__API_URL__=${JSON.stringify(publicApiUrl)};`,
           }}
         />
+      </head>
+      <body className="min-h-full flex flex-col">
         {children}
       </body>
     </html>

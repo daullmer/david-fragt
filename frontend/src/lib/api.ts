@@ -6,15 +6,15 @@ declare global {
   }
 }
 
-// Server-side: call the backend directly via the internal Docker hostname.
-// Client-side: use the public backend URL injected at runtime by the server.
-const API_URL =
-  typeof window === "undefined"
-    ? (process.env.API_URL || "http://backend:8080")
-    : (window.__API_URL__ ?? "");
+function getApiUrl(): string {
+  if (typeof window === "undefined") {
+    return process.env.API_URL || "http://backend:8080";
+  }
+  return window.__API_URL__ ?? "";
+}
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
+  const res = await fetch(`${getApiUrl()}${path}`, { cache: "no-store", ...init });
   if (!res.ok) {
     throw new Error(`API error: ${res.status} ${res.statusText}`);
   }
@@ -122,7 +122,7 @@ export async function updateQuestion(
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
-  await fetch(`${API_URL}/api/admin/questions/${encodeURIComponent(id)}`, {
+  await fetch(`${getApiUrl()}/api/admin/questions/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 }
@@ -153,7 +153,7 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  await fetch(`${API_URL}/api/admin/categories/${encodeURIComponent(id)}`, {
+  await fetch(`${getApiUrl()}/api/admin/categories/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 }
