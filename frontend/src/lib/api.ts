@@ -1,20 +1,21 @@
 import { Category, Question } from "./types";
 
-declare global {
-  interface Window {
-    __API_URL__?: string;
-  }
-}
+let clientApiUrl: string | null = null;
 
-function getApiUrl(): string {
+async function getApiUrl(): Promise<string> {
   if (typeof window === "undefined") {
     return process.env.API_URL || "http://backend:8080";
   }
-  return window.__API_URL__ ?? "";
+  if (clientApiUrl !== null) return clientApiUrl;
+  const res = await fetch("/api/__config");
+  const config = await res.json();
+  clientApiUrl = config.apiUrl || "";
+  return clientApiUrl;
 }
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${getApiUrl()}${path}`, { cache: "no-store", ...init });
+  const base = await getApiUrl();
+  const res = await fetch(`${base}${path}`, { cache: "no-store", ...init });
   if (!res.ok) {
     throw new Error(`API error: ${res.status} ${res.statusText}`);
   }
@@ -122,7 +123,8 @@ export async function updateQuestion(
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
-  await fetch(`${getApiUrl()}/api/admin/questions/${encodeURIComponent(id)}`, {
+  const base = await getApiUrl();
+  await fetch(`${base}/api/admin/questions/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 }
@@ -153,7 +155,8 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  await fetch(`${getApiUrl()}/api/admin/categories/${encodeURIComponent(id)}`, {
+  const base = await getApiUrl();
+  await fetch(`${base}/api/admin/categories/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
 }

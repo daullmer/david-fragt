@@ -17,27 +17,16 @@ export const metadata: Metadata = {
   description: "Fragen, die zum Reden bringen.",
 };
 
-export const dynamic = "force-dynamic";
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const publicApiUrl = process.env.PUBLIC_API_URL || "";
-
   return (
     <html
       lang="de"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.__API_URL__=${JSON.stringify(publicApiUrl)};`,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col">
         {children}
       </body>
