@@ -2,6 +2,7 @@ package io.ullmer.auth
 
 import io.ullmer.user.User
 import io.ullmer.user.UserService
+import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -26,15 +27,18 @@ class AuthController(
     private val userService: UserService,
     private val jwtTokenProvider: JwtTokenProvider
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
 
     @PostMapping("/google")
     fun googleAuth(@RequestBody request: GoogleAuthRequest): ResponseEntity<AuthResponse> {
+        log.info("Google auth request for email={}" , request.email)
         val user = userService.findOrCreate(
             email = request.email,
             name = request.name,
             avatarUrl = request.avatarUrl
         )
         val token = jwtTokenProvider.generateToken(user)
+        log.info("Auth successful for userId={} role={}", user.id, user.role)
         return ResponseEntity.ok(AuthResponse(token = token, user = user.toDto()))
     }
 }

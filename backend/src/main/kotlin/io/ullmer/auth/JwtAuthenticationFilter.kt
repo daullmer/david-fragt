@@ -4,6 +4,7 @@ import io.ullmer.user.UserService
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
@@ -15,6 +16,7 @@ class JwtAuthenticationFilter(
     private val jwtTokenProvider: JwtTokenProvider,
     private val userService: UserService
 ) : OncePerRequestFilter() {
+    private val log = LoggerFactory.getLogger(javaClass)
 
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -23,15 +25,22 @@ class JwtAuthenticationFilter(
     ) {
         val token = extractToken(request)
 
-        if (token != null && jwtTokenProvider.validateToken(token)) {
-            val userId = jwtTokenProvider.getUserIdFromToken(token)
-            if (userId != null) {
-                val user = userService.findById(userId)
-                if (user != null) {
-                    val authorities = listOf(SimpleGrantedAuthority("ROLE_${user.role.name}"))
-                    val auth = UsernamePasswordAuthenticationToken(user, null, authorities)
-                    SecurityContextHolder.getContext().authentication = auth
+        if (token != null) {
+            if (jwtTokenProvider.validateToken(token)) {
+                val userId = jwtTokenProvider.getUserIdFromToken(token)
+                if (userId != null) {
+                    val user = userService.findById(userId)
+                    if (user != null) {
+                        val authorities = listOf(SimpleGrantedAuthority("ROLE_${user.role.name}"))
+                        val auth = UsernamePasswordAuthenticationToken(user, null, authorities)
+                        SecurityContextHolder.getContext().authentication = auth
+                        log.debug("Authenticated userId={} role={} for {} {}", user.id, user.role, request.method, request.requestURI)
+                    } else {
+                        log.warn("JWT valid but user not found: userId={}", userId)
+                    }
                 }
+            } else {
+                log.warn("Invalid JWT token for {} {}", request.method, request.requestURI)
             }
         }
 

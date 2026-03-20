@@ -3,6 +3,7 @@ package io.ullmer.auth
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
 import io.ullmer.user.User
+import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.util.Date
@@ -13,6 +14,7 @@ class JwtTokenProvider(
     @Value("\${app.jwt.secret}") private val jwtSecret: String,
     @Value("\${app.jwt.expiration-ms}") private val expirationMs: Long
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
 
     private val key: SecretKey by lazy {
         Keys.hmacShaKeyFor(jwtSecret.toByteArray())
@@ -41,6 +43,7 @@ class JwtTokenProvider(
                 .payload
                 .subject
         } catch (e: Exception) {
+            log.warn("Failed to extract userId from JWT: {}", e.message)
             null
         }
     }

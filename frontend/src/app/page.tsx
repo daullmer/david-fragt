@@ -1,9 +1,10 @@
 import { getCategories, getRandomQuestion } from "@/lib/api";
 import HomeClient from "@/components/HomeClient";
+import { Category, Question } from "@/lib/types";
 
 export default async function Home() {
-  let categories = [];
-  let question = null;
+  let categories: Category[] = [];
+  let question: Question | null = null;
 
   try {
     categories = await getCategories();

@@ -4,6 +4,7 @@ import io.ullmer.user.User
 import io.ullmer.user.UserRepository
 import io.ullmer.user.Vote
 import io.ullmer.user.VoteDirection
+import org.slf4j.LoggerFactory
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.mongodb.core.aggregate
 import org.springframework.data.mongodb.core.aggregation.Aggregation
@@ -19,8 +20,10 @@ class QuestionService(
     private val userRepository: UserRepository,
     private val mongoTemplate: MongoTemplate
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
 
     fun findRandom(categoryId: String? = null): Question? {
+        log.debug("Finding random question, categoryId={}", categoryId)
         val matchCriteria = Criteria.where("status").`is`(QuestionStatus.PUBLISHED)
         if (categoryId != null) {
             matchCriteria.and("categoryId").`is`(categoryId)
@@ -30,7 +33,10 @@ class QuestionService(
             Aggregation.sample(1)
         )
         return mongoTemplate.aggregate<Question>(aggregation, "questions")
-            .uniqueMappedResult
+            .uniqueMappedResult.also {
+                if (it != null) log.debug("Found random question id={}", it.id)
+                else log.debug("No random question found")
+            }
     }
 
     fun findById(id: String): Question? = questionRepository.findById(id).orElse(null)
@@ -50,6 +56,7 @@ class QuestionService(
     fun delete(id: String) = questionRepository.deleteById(id)
 
     fun vote(questionId: String, user: User, direction: VoteDirection): Question {
+        log.info("Processing vote: questionId={} userId={} direction={}", questionId, user.id, direction)
         val question = questionRepository.findById(questionId)
             .orElseThrow { NoSuchElementException("Question not found: $questionId") }
 
@@ -57,6 +64,7 @@ class QuestionService(
 
         // Remove old vote if exists
         if (existingVote != null) {
+            log.debug("Removing existing {} vote from userId={} on questionId={}", existingVote.vote, user.id, questionId)
             val field = if (existingVote.vote == VoteDirection.UP) "votesUp" else "votesDown"
             mongoTemplate.updateFirst(
                 Query(Criteria.where("_id").`is`(questionId)),
@@ -69,10 +77,12 @@ class QuestionService(
 
         // If toggling same direction, just remove
         if (existingVote?.vote == direction) {
+            log.info("Vote toggled off: userId={} questionId={} direction={}", user.id, questionId, direction)
             return questionRepository.findById(questionId).get()
         }
 
         // Apply new vote
+        log.info("Applying new vote: userId={} questionId={} direction={}", user.id, questionId, direction)
         val field = if (direction == VoteDirection.UP) "votesUp" else "votesDown"
         mongoTemplate.updateFirst(
             Query(Criteria.where("_id").`is`(questionId)),
@@ -87,6 +97,7 @@ class QuestionService(
     }
 
     fun toggleFavorite(questionId: String, user: User): Boolean {
+        log.info("Toggle favorite: questionId={} userId={}", questionId, user.id)
         questionRepository.findById(questionId)
             .orElseThrow { NoSuchElementException("Question not found: $questionId") }
 
@@ -97,10 +108,12 @@ class QuestionService(
             user.copy(favorites = user.favorites + questionId)
         }
         userRepository.save(updated)
+        log.info("Favorite {}: userId={} questionId={}", if (!isFavorite) "added" else "removed", user.id, questionId)
         return !isFavorite
     }
 
     fun submit(text: String, categoryId: String, userId: String): Question {
+        log.info("New question submitted by userId={} in categoryId={}", userId, categoryId)
         return questionRepository.save(
             Question(
                 text = text,
@@ -116,6 +129,7 @@ class QuestionService(
     fun findPending(): List<Question> = questionRepository.findByStatus(QuestionStatus.PENDING)
 
     fun review(id: String, reviewedBy: String, approved: Boolean, note: String? = null): Question {
+        log.info("Reviewing questionId={} by userId={} approved={}", id, reviewedBy, approved)
         val question = questionRepository.findById(id)
             .orElseThrow { NoSuchElementException("Question not found: $id") }
         return questionRepository.save(
