@@ -21,6 +21,7 @@ services:
       - traefik
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
       - "traefik.http.routers.david-fragt-backend.rule=Host(`${BACKEND_DOMAIN}`)"
       - "traefik.http.services.david-fragt-backend.loadbalancer.server.port=8080"
 
@@ -28,7 +29,8 @@ services:
     image: ghcr.io/daullmer/david-fragt/frontend:latest
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: ${API_URL}
+      API_URL: http://backend:8080
+      HOSTNAME: "0.0.0.0"
     depends_on:
       - backend
     networks:
@@ -36,6 +38,7 @@ services:
       - traefik
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
       - "traefik.http.routers.david-fragt-frontend.rule=Host(`${FRONTEND_DOMAIN}`)"
       - "traefik.http.services.david-fragt-frontend.loadbalancer.server.port=3000"
 
