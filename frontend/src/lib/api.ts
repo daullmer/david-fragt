@@ -4,7 +4,7 @@ import { Category, Question } from "./types";
 // Client-side: use a relative URL — the Next.js server rewrites /api/* to the backend.
 const API_URL =
   typeof window === "undefined"
-    ? (process.env.API_URL || "http://localhost:8080")
+    ? (process.env.API_URL || "http://backend:8080")
     : "";
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
