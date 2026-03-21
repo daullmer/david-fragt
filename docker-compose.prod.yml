@@ -14,6 +14,10 @@ services:
     environment:
       MONGODB_URI: mongodb://mongodb:27017/davidfragt
       CORS_ORIGINS: ${CORS_ORIGINS}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID}
+      WEBAUTHN_RP_NAME: David fragt
+      WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN}
     depends_on:
       - mongodb
     networks:

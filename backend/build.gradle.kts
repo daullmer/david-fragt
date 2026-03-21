@@ -25,8 +25,12 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
 
+    // WebAuthn (Passkeys)
+    implementation("com.yubico:webauthn-server-core:2.5.3")
+
     // Kotlin
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-cbor")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
     // Test

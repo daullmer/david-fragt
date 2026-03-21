@@ -16,7 +16,11 @@ async function getApiUrl(): Promise<string> {
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
   const base = await getApiUrl();
-  const res = await fetch(`${base}${path}`, { cache: "no-store", ...init });
+  const res = await fetch(`${base}${path}`, {
+    cache: "no-store",
+    credentials: "include",
+    ...init,
+  });
   if (!res.ok) {
     throw new Error(`API error: ${res.status} ${res.statusText}`);
   }
@@ -132,6 +136,7 @@ export async function deleteQuestion(id: string): Promise<void> {
   const base = await getApiUrl();
   await fetch(`${base}/api/admin/questions/${encodeURIComponent(id)}`, {
     method: "DELETE",
+    credentials: "include",
   });
 }
 
@@ -164,5 +169,86 @@ export async function deleteCategory(id: string): Promise<void> {
   const base = await getApiUrl();
   await fetch(`${base}/api/admin/categories/${encodeURIComponent(id)}`, {
     method: "DELETE",
+    credentials: "include",
+  });
+}
+
+// --- Auth ---
+
+export interface AuthStatus {
+  authenticated: boolean;
+  username?: string;
+  hasPasskeys?: boolean;
+}
+
+export interface AuthServerStatus {
+  hasPasskeys: boolean;
+  hasPassword: boolean;
+}
+
+export async function getAuthMe(): Promise<AuthStatus> {
+  const base = await getApiUrl();
+  const res = await fetch(`${base}/api/auth/me`, { credentials: "include" });
+  return res.json();
+}
+
+export async function getAuthStatus(): Promise<AuthServerStatus> {
+  const base = await getApiUrl();
+  const res = await fetch(`${base}/api/auth/status`, { credentials: "include" });
+  return res.json();
+}
+
+export async function authPasswordLogin(password: string): Promise<AuthStatus> {
+  return fetchApi<AuthStatus>("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+}
+
+export async function authLogout(): Promise<void> {
+  const base = await getApiUrl();
+  await fetch(`${base}/api/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+  });
+}
+
+export async function getPasskeyRegisterOptions(): Promise<any> {
+  return fetchApi<any>("/api/auth/passkey/register/options", { method: "POST" });
+}
+
+export async function completePasskeyRegister(
+  credential: any,
+  label?: string
+): Promise<any> {
+  return fetchApi<any>("/api/auth/passkey/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ credential, label: label || "Passkey" }),
+  });
+}
+
+export async function getPasskeyLoginOptions(): Promise<any> {
+  return fetchApi<any>("/api/auth/passkey/login/options", { method: "POST" });
+}
+
+export async function completePasskeyLogin(credential: any): Promise<AuthStatus> {
+  return fetchApi<AuthStatus>("/api/auth/passkey/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ credential }),
+  });
+}
+
+export async function listPasskeys(): Promise<any[]> {
+  return fetchApi<any[]>("/api/auth/passkeys");
+}
+
+export async function deletePasskey(credentialId: string): Promise<void> {
+  const base = await getApiUrl();
+  await fetch(`${base}/api/auth/passkeys/${encodeURIComponent(credentialId)}`, {
+    method: "DELETE",
+    credentials: "include",
   });
 }

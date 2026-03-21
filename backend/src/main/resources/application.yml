@@ -11,6 +11,13 @@ server:
 app:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:3000}
+  admin:
+    password: ${ADMIN_PASSWORD:admin}
+    username: ${ADMIN_USERNAME:admin}
+  webauthn:
+    rp-id: ${WEBAUTHN_RP_ID:localhost}
+    rp-name: ${WEBAUTHN_RP_NAME:David fragt}
+    origin: ${WEBAUTHN_ORIGIN:http://localhost:3000}
 
 logging:
   level:

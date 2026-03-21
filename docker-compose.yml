@@ -13,6 +13,10 @@ services:
     environment:
       MONGODB_URI: mongodb://mongodb:27017/davidfragt
       CORS_ORIGINS: http://localhost:3000
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_RP_NAME: David fragt
+      WEBAUTHN_ORIGIN: http://localhost:3000
     depends_on:
       - mongodb
 
