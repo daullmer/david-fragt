@@ -187,13 +187,7 @@ david-fragt/
 23. Role-based access control (ADMIN, MODERATOR, USER)
 24. Unit tests for admin functionality
 
-### Phase 4 — Daily Question + Push
-25. Backend: Daily question scheduler (`@Scheduled`)
-26. Backend: Web Push subscription + notification service (VAPID)
-27. Frontend: Push subscription UI, "Frage des Tages" highlight on home
-28. Unit tests for scheduler + push service
-
-### Phase 5 — Polish + Launch
+### Phase 4 — Polish + Launch
 29. Responsive design, dark mode, animations
 30. PWA manifest + service worker (installable)
 31. Final testing + deployment

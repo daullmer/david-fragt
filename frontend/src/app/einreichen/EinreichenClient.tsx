@@ -40,31 +40,33 @@ export default function EinreichenClient() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen p-6" style={{ backgroundColor: "#f7f3ef" }}>
       <div className="max-w-lg mx-auto">
         <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+          <h1 className="text-3xl font-light" style={{ color: "#4a4545" }}>
             Frage einreichen
           </h1>
           <Link
             href="/"
-            className="text-sm text-gray-500 hover:text-indigo-600 transition-colors"
+            className="text-sm transition-opacity hover:opacity-70"
+            style={{ color: "#9a9090" }}
           >
             ← Zurück
           </Link>
         </div>
 
         {success ? (
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 text-center">
-            <p className="text-green-700 dark:text-green-300 text-lg font-medium">
+          <div className="rounded-2xl p-6 text-center" style={{ backgroundColor: "#d8e8d8" }}>
+            <p className="text-lg font-medium" style={{ color: "#405c40" }}>
               Danke! Deine Frage wurde eingereicht.
             </p>
-            <p className="text-green-600 dark:text-green-400 text-sm mt-2">
+            <p className="text-sm mt-2" style={{ color: "#5a7a5a" }}>
               Sie wird nach der Moderation veröffentlicht.
             </p>
             <button
               onClick={() => setSuccess(false)}
-              className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-full text-sm hover:bg-indigo-700 transition-colors"
+              className="mt-4 px-4 py-2 rounded-full text-sm font-medium transition-opacity hover:opacity-80"
+              style={{ backgroundColor: "#5c4040", color: "#f7f3ef" }}
             >
               Noch eine Frage einreichen
             </button>
@@ -74,7 +76,8 @@ export default function EinreichenClient() {
             <div>
               <label
                 htmlFor="category"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                className="block text-sm font-medium mb-2"
+                style={{ color: "#5a5555" }}
               >
                 Kategorie
               </label>
@@ -82,7 +85,8 @@ export default function EinreichenClient() {
                 id="category"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white"
+                className="w-full rounded-xl border px-4 py-2.5"
+                style={{ borderColor: "#d8d0c8", backgroundColor: "#fff", color: "#4a4545" }}
               >
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -95,7 +99,8 @@ export default function EinreichenClient() {
             <div>
               <label
                 htmlFor="question"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                className="block text-sm font-medium mb-2"
+                style={{ color: "#5a5555" }}
               >
                 Deine Frage
               </label>
@@ -107,21 +112,23 @@ export default function EinreichenClient() {
                 rows={4}
                 maxLength={500}
                 required
-                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white placeholder:text-gray-400 resize-none"
+                className="w-full rounded-xl border px-4 py-2.5 resize-none placeholder:text-gray-400"
+                style={{ borderColor: "#d8d0c8", backgroundColor: "#fff", color: "#4a4545" }}
               />
-              <p className="text-xs text-gray-400 mt-1 text-right">
+              <p className="text-xs mt-1 text-right" style={{ color: "#b0a8a0" }}>
                 {text.length}/500
               </p>
             </div>
 
             {error && (
-              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+              <p className="text-sm" style={{ color: "#a04040" }}>{error}</p>
             )}
 
             <button
               type="submit"
               disabled={submitting || !text.trim()}
-              className="w-full px-6 py-3 bg-indigo-600 text-white rounded-full font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50"
+              className="w-full px-6 py-3 rounded-full font-medium transition-opacity disabled:opacity-40 hover:opacity-80"
+              style={{ backgroundColor: "#5c4040", color: "#f7f3ef" }}
             >
               {submitting ? "Wird eingereicht…" : "Frage einreichen"}
             </button>
