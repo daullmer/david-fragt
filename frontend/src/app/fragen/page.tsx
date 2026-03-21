@@ -4,17 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Category, Question } from "@/lib/types";
 import { getAllQuestions, getCategories } from "@/lib/api";
-
-const pastelColors = [
-  { bg: "#e8d8d8", text: "#5c4040" },
-  { bg: "#d8e8d8", text: "#405c40" },
-  { bg: "#d8d8e8", text: "#40405c" },
-  { bg: "#d8e2e8", text: "#40525c" },
-  { bg: "#e8e0d8", text: "#5c5040" },
-  { bg: "#e8e6d8", text: "#5c5a40" },
-  { bg: "#e2d8e8", text: "#52405c" },
-  { bg: "#d8e8e2", text: "#405c52" },
-];
+import { pastelColors } from "@/lib/colors";
 
 export default function FragenListPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -51,7 +41,7 @@ export default function FragenListPage() {
           <h1 className="text-2xl font-bold tracking-tight">Alle Fragen</h1>
           <Link
             href="/"
-            className="text-sm opacity-50 hover:opacity-80 transition-opacity"
+            className="text-sm opacity-70 hover:opacity-100 transition-opacity"
           >
             ← Zurück
           </Link>
@@ -135,7 +125,7 @@ export default function FragenListPage() {
                       >
                         <p className="font-medium leading-snug">{q.text}</p>
                         {q.faq && (
-                          <p className="text-xs mt-1 opacity-50">
+                          <p className="text-sm mt-1 opacity-70">
                             ℹ️ Zusatzinfo verfügbar
                           </p>
                         )}
@@ -149,7 +139,7 @@ export default function FragenListPage() {
         )}
 
         <div className="mt-12 text-center space-y-4">
-          <p className="text-sm opacity-40">
+          <p className="text-sm opacity-60">
             {questions.length} Fragen in {categories.length} Kategorien
           </p>
           <Link

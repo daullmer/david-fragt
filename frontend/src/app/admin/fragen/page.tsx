@@ -16,6 +16,7 @@ export default function FragenPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [filter, setFilter] = useState<string>("ALL");
+  const [categoryFilter, setCategoryFilter] = useState<string>("ALL");
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [editFaq, setEditFaq] = useState("");
@@ -45,8 +46,12 @@ export default function FragenPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filtered =
-    filter === "ALL" ? questions : questions.filter((q) => q.status === filter);
+  const filtered = questions.filter((q) => {
+    if (filter !== "ALL" && q.status !== filter) return false;
+    if (categoryFilter === "NONE" && q.categoryId && categories.some((c) => c.id === q.categoryId)) return false;
+    if (categoryFilter !== "ALL" && categoryFilter !== "NONE" && q.categoryId !== categoryFilter) return false;
+    return true;
+  });
 
   const categoryName = (id: string) =>
     categories.find((c) => c.id === id)?.name ?? "—";
@@ -100,11 +105,24 @@ export default function FragenPage() {
         </h1>
         <div className="flex gap-3">
           <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white"
+          >
+            <option value="ALL">Alle Kategorien</option>
+            <option value="NONE">Ohne Kategorie</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.icon} {c.name}
+              </option>
+            ))}
+          </select>
+          <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-sm text-gray-900 dark:text-white"
           >
-            <option value="ALL">Alle</option>
+            <option value="ALL">Alle Status</option>
             <option value="PUBLISHED">Veröffentlicht</option>
             <option value="PENDING">Ausstehend</option>
             <option value="REJECTED">Abgelehnt</option>
@@ -277,6 +295,19 @@ export default function FragenPage() {
                     )}
                   </div>
                   <div className="flex gap-2 shrink-0">
+                    {q.status === "PUBLISHED" && (
+                      <button
+                        onClick={() => {
+                          const url = `${window.location.origin}/frage/${q.id}`;
+                          navigator.clipboard.writeText(url);
+                          alert(`Link kopiert: ${url}`);
+                        }}
+                        className="px-3 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                        title="Link kopieren"
+                      >
+                        🔗 Link
+                      </button>
+                    )}
                     <button
                       onClick={() => startEdit(q)}
                       className="px-3 py-1 text-xs text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors"

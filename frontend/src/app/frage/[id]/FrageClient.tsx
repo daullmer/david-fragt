@@ -5,17 +5,7 @@ import Link from "next/link";
 import { Question } from "@/lib/types";
 import { getQuestionById } from "@/lib/api";
 import MarkdownContent from "@/components/MarkdownContent";
-
-const pastelColors = [
-  { bg: "#e8d8d8", text: "#5c4040" },
-  { bg: "#d8e8d8", text: "#405c40" },
-  { bg: "#d8d8e8", text: "#40405c" },
-  { bg: "#d8e2e8", text: "#40525c" },
-  { bg: "#e8e0d8", text: "#5c5040" },
-  { bg: "#e8e6d8", text: "#5c5a40" },
-  { bg: "#e2d8e8", text: "#52405c" },
-  { bg: "#d8e8e2", text: "#405c52" },
-];
+import { pastelColors } from "@/lib/colors";
 
 export default function FrageClient({ id }: { id: string }) {
   const [question, setQuestion] = useState<Question | null>(null);
@@ -77,7 +67,7 @@ export default function FrageClient({ id }: { id: string }) {
     >
       <div className="max-w-5xl w-full text-center px-8 py-16 sm:py-20">
         <p
-          className={`font-light leading-snug sm:leading-snug md:leading-relaxed ${question.faq ? "text-xl sm:text-2xl md:text-3xl lg:text-4xl" : "text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl"}`}
+          className={`font-light leading-snug sm:leading-snug md:leading-relaxed ${question.faq ? "text-3xl sm:text-4xl md:text-5xl lg:text-6xl" : "text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl"}`}
           style={{ color: color.text }}
         >
           {question.text}
@@ -85,7 +75,7 @@ export default function FrageClient({ id }: { id: string }) {
 
         {question.faq && (
           <div
-            className="mt-8 mx-auto max-w-2xl text-left text-sm sm:text-base leading-relaxed"
+            className="mt-8 mx-auto max-w-2xl text-left text-base sm:text-lg leading-relaxed"
             style={{ color: color.text }}
           >
             <hr className="mb-6 border-current opacity-20" />

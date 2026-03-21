@@ -5,17 +5,7 @@ import Link from "next/link";
 import { Category, Question } from "@/lib/types";
 import { getRandomQuestion, getCategories } from "@/lib/api";
 import MarkdownContent from "@/components/MarkdownContent";
-
-const pastelColors = [
-  { bg: "#e8d8d8", text: "#5c4040" }, // dusty rose
-  { bg: "#d8e8d8", text: "#405c40" }, // sage
-  { bg: "#d8d8e8", text: "#40405c" }, // lavender
-  { bg: "#d8e2e8", text: "#40525c" }, // steel blue
-  { bg: "#e8e0d8", text: "#5c5040" }, // sand
-  { bg: "#e8e6d8", text: "#5c5a40" }, // cream
-  { bg: "#e2d8e8", text: "#52405c" }, // lilac
-  { bg: "#d8e8e2", text: "#405c52" }, // mint
-];
+import { pastelColors } from "@/lib/colors";
 
 interface HistoryEntry {
   question: Question;
