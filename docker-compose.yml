@@ -12,12 +12,9 @@ services:
       - "8080:8080"
     environment:
       MONGODB_URI: ${MONGODB_URI}
-      CORS_ORIGINS: ${CORS_ORIGINS}
+      FRONTEND_URL: ${FRONTEND_URL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
-      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID}
-      WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME}
-      WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN}
     depends_on:
       - mongodb
 
