@@ -21,20 +21,22 @@ function base64urlToBuffer(base64url: string): ArrayBuffer {
 }
 
 export async function startPasskeyRegistration(
-  options: any
-): Promise<any> {
+  options: Record<string, unknown>
+): Promise<Record<string, unknown>> {
   // Convert base64url fields to ArrayBuffers for the browser API
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pk = (options as any).publicKey;
   const publicKey = {
-    ...options.publicKey,
-    challenge: base64urlToBuffer(options.publicKey.challenge),
+    ...pk,
+    challenge: base64urlToBuffer(pk.challenge),
     user: {
-      ...options.publicKey.user,
-      id: base64urlToBuffer(options.publicKey.user.id),
+      ...pk.user,
+      id: base64urlToBuffer(pk.user.id),
     },
-    excludeCredentials: (options.publicKey.excludeCredentials || []).map(
-      (cred: any) => ({
+    excludeCredentials: (pk.excludeCredentials || []).map(
+      (cred: Record<string, unknown>) => ({
         ...cred,
-        id: base64urlToBuffer(cred.id),
+        id: base64urlToBuffer(cred.id as string),
       })
     ),
   };
@@ -60,15 +62,17 @@ export async function startPasskeyRegistration(
 }
 
 export async function startPasskeyLogin(
-  options: any
-): Promise<any> {
+  options: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pk = (options as any).publicKey;
   const publicKey = {
-    ...options.publicKey,
-    challenge: base64urlToBuffer(options.publicKey.challenge),
-    allowCredentials: (options.publicKey.allowCredentials || []).map(
-      (cred: any) => ({
+    ...pk,
+    challenge: base64urlToBuffer(pk.challenge),
+    allowCredentials: (pk.allowCredentials || []).map(
+      (cred: Record<string, unknown>) => ({
         ...cred,
-        id: base64urlToBuffer(cred.id),
+        id: base64urlToBuffer(cred.id as string),
       })
     ),
   };

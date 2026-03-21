@@ -67,8 +67,8 @@ export default function AdminLoginPage() {
       if (result.authenticated) {
         router.replace("/admin");
       }
-    } catch (e: any) {
-      if (e.name === "NotAllowedError") {
+    } catch (e: unknown) {
+      if (e instanceof DOMException && e.name === "NotAllowedError") {
         setError("Passkey-Anmeldung abgebrochen");
       } else {
         setError("Passkey-Anmeldung fehlgeschlagen");

@@ -58,11 +58,11 @@ export default function PasskeysPage() {
       setNewLabel("");
       setShowRegister(false);
       await loadPasskeys();
-    } catch (e: any) {
-      if (e.name === "NotAllowedError") {
+    } catch (e: unknown) {
+      if (e instanceof DOMException && e.name === "NotAllowedError") {
         setError("Registrierung abgebrochen");
       } else {
-        setError(e.message || "Registrierung fehlgeschlagen");
+        setError(e instanceof Error ? e.message : "Registrierung fehlgeschlagen");
       }
     } finally {
       setRegistering(false);

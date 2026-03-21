@@ -21,8 +21,6 @@ export default function FragenListPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const categoryMap = new Map(categories.map((c) => [c.id, c]));
-
   const grouped = categories
     .filter((c) => !filterCategoryId || c.id === filterCategoryId)
     .map((cat) => ({
@@ -98,7 +96,7 @@ export default function FragenListPage() {
           <p className="text-center opacity-50 py-12">Keine Fragen gefunden.</p>
         ) : (
           <div className="space-y-8">
-            {grouped.map(({ category, questions: catQuestions }, gi) => {
+            {grouped.map(({ category, questions: catQuestions }) => {
               const color =
                 pastelColors[
                   categories.indexOf(category) % pastelColors.length

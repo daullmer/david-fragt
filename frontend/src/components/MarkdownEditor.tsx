@@ -64,17 +64,13 @@ export default function MarkdownEditor({
   );
 
   const buttons = [
-    { label: "B", title: "Fett", action: () => wrapSelection("**", "**") },
-    { label: "I", title: "Kursiv", action: () => wrapSelection("_", "_") },
-    {
-      label: "H",
-      title: "Überschrift",
-      action: () => insertPrefix("## "),
-    },
-    { label: "•", title: "Liste", action: () => insertPrefix("- ") },
-    { label: "1.", title: "Nummerierte Liste", action: () => insertPrefix("1. ") },
-    { label: ">", title: "Zitat", action: () => insertPrefix("> ") },
-    { label: "—", title: "Trennlinie", action: () => wrapSelection("\n---\n", "") },
+    { label: "B", title: "Fett", wrap: ["**", "**"] as const },
+    { label: "I", title: "Kursiv", wrap: ["_", "_"] as const },
+    { label: "H", title: "Überschrift", prefix: "## " },
+    { label: "•", title: "Liste", prefix: "- " },
+    { label: "1.", title: "Nummerierte Liste", prefix: "1. " },
+    { label: ">", title: "Zitat", prefix: "> " },
+    { label: "—", title: "Trennlinie", wrap: ["\n---\n", ""] as const },
   ];
 
   return (
@@ -85,7 +81,7 @@ export default function MarkdownEditor({
             key={btn.label}
             type="button"
             title={btn.title}
-            onClick={btn.action}
+            onClick={() => "wrap" in btn ? wrapSelection(btn.wrap[0], btn.wrap[1]) : insertPrefix(btn.prefix)}
             className="px-2.5 py-1 text-xs font-medium rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
           >
             {btn.label}

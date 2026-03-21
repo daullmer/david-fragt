@@ -223,26 +223,26 @@ export async function authLogout(): Promise<void> {
   });
 }
 
-export async function getPasskeyRegisterOptions(): Promise<any> {
-  return fetchApi<any>("/api/auth/passkey/register/options", { method: "POST" });
+export async function getPasskeyRegisterOptions(): Promise<Record<string, unknown>> {
+  return fetchApi<Record<string, unknown>>("/api/auth/passkey/register/options", { method: "POST" });
 }
 
 export async function completePasskeyRegister(
-  credential: any,
+  credential: Record<string, unknown>,
   label?: string
-): Promise<any> {
-  return fetchApi<any>("/api/auth/passkey/register", {
+): Promise<Record<string, unknown>> {
+  return fetchApi<Record<string, unknown>>("/api/auth/passkey/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ credential, label: label || "Passkey" }),
   });
 }
 
-export async function getPasskeyLoginOptions(): Promise<any> {
-  return fetchApi<any>("/api/auth/passkey/login/options", { method: "POST" });
+export async function getPasskeyLoginOptions(): Promise<Record<string, unknown>> {
+  return fetchApi<Record<string, unknown>>("/api/auth/passkey/login/options", { method: "POST" });
 }
 
-export async function completePasskeyLogin(credential: any): Promise<AuthStatus> {
+export async function completePasskeyLogin(credential: Record<string, unknown>): Promise<AuthStatus> {
   return fetchApi<AuthStatus>("/api/auth/passkey/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -250,8 +250,15 @@ export async function completePasskeyLogin(credential: any): Promise<AuthStatus>
   });
 }
 
-export async function listPasskeys(): Promise<any[]> {
-  return fetchApi<any[]>("/api/auth/passkeys");
+export interface PasskeyInfo {
+  credentialId: string;
+  label: string;
+  createdAt: string;
+  transports: string[];
+}
+
+export async function listPasskeys(): Promise<PasskeyInfo[]> {
+  return fetchApi<PasskeyInfo[]>("/api/auth/passkeys");
 }
 
 export async function deletePasskey(credentialId: string): Promise<void> {

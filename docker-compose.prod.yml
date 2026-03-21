@@ -13,7 +13,7 @@ services:
     restart: unless-stopped
     environment:
       MONGODB_URI: ${MONGODB_URI}
-      FRONTEND_URL: ${FRONTEND_URL}
+      FRONTEND_URL: https://${FRONTEND_DOMAIN}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
     depends_on:
@@ -31,8 +31,8 @@ services:
     image: ghcr.io/daullmer/david-fragt/frontend:latest
     restart: unless-stopped
     environment:
-      API_URL: ${API_URL}
-      PUBLIC_API_URL: ${PUBLIC_API_URL}
+      API_URL: http://backend:8080
+      PUBLIC_API_URL: https://${BACKEND_DOMAIN}
       HOSTNAME: "0.0.0.0"
     depends_on:
       - backend

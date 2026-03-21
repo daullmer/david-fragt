@@ -12,7 +12,6 @@ services:
       - "8080:8080"
     environment:
       MONGODB_URI: ${MONGODB_URI}
-      FRONTEND_URL: ${FRONTEND_URL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
     depends_on:
@@ -22,9 +21,6 @@ services:
     build: ./frontend
     ports:
       - "3000:3000"
-    environment:
-      API_URL: ${API_URL}
-      PUBLIC_API_URL: ${PUBLIC_API_URL}
     depends_on:
       - backend
 

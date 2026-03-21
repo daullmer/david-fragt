@@ -13,13 +13,10 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
-
-  // Login page doesn't need auth check
   const isLoginPage = pathname === "/admin/login";
 
   useEffect(() => {
     if (isLoginPage) {
-      setAuthenticated(true); // Skip check for login page
       return;
     }
 
