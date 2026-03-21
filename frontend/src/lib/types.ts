@@ -14,8 +14,6 @@ export interface Question {
   text: string;
   status: "PUBLISHED" | "PENDING" | "REJECTED";
   submittedBy: string | null;
-  votesUp: number;
-  votesDown: number;
   faq: string | null;
   dailyDate: string | null;
   reviewedBy: string | null;
@@ -23,12 +21,4 @@ export interface Question {
   createdAt: string;
   publishedAt: string | null;
   reviewedAt: string | null;
-}
-
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  avatarUrl: string | null;
-  role: string;
 }

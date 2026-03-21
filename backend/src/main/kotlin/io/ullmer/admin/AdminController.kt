@@ -4,20 +4,19 @@ import io.ullmer.category.Category
 import io.ullmer.category.CategoryService
 import io.ullmer.question.Question
 import io.ullmer.question.QuestionService
-import io.ullmer.user.UserService
-import io.ullmer.user.User
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 data class ReviewRequest(val approved: Boolean, val note: String? = null)
+data class ExportData(val questions: List<Question>, val categories: List<Category>)
+data class ImportData(val questions: List<Question>?, val categories: List<Category>?)
 
 @RestController
 @RequestMapping("/api/admin")
 class AdminController(
     private val questionService: QuestionService,
-    private val categoryService: CategoryService,
-    private val userService: UserService
+    private val categoryService: CategoryService
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -107,12 +106,49 @@ class AdminController(
         return ResponseEntity.noContent().build()
     }
 
-    // --- Users ---
+    // --- Export / Import / Reset ---
 
-    @GetMapping("/users")
-    fun getAllUsers(): List<User> {
-        val users = userService.findAll()
-        log.debug("Admin: GET /users returned {} users", users.size)
-        return users
+    @GetMapping("/export")
+    fun exportData(): ResponseEntity<ExportData> {
+        val data = ExportData(
+            questions = questionService.findAll(),
+            categories = categoryService.findAll()
+        )
+        log.info("Admin: Exported {} questions, {} categories", data.questions.size, data.categories.size)
+        return ResponseEntity.ok(data)
+    }
+
+    @PostMapping("/import")
+    fun importData(@RequestBody data: ImportData): ResponseEntity<Map<String, Any>> {
+        var questionsImported = 0
+        var categoriesImported = 0
+
+        data.categories?.forEach { cat ->
+            categoryService.create(cat)
+            categoriesImported++
+        }
+        data.questions?.forEach { q ->
+            questionService.create(q)
+            questionsImported++
+        }
+
+        log.info("Admin: Imported {} categories, {} questions", categoriesImported, questionsImported)
+        return ResponseEntity.ok(mapOf(
+            "categoriesImported" to categoriesImported,
+            "questionsImported" to questionsImported
+        ))
+    }
+
+    @PostMapping("/reset")
+    fun resetDatabase(): ResponseEntity<Map<String, Any>> {
+        val questionCount = questionService.findAll().size
+        val categoryCount = categoryService.findAll().size
+        questionService.deleteAll()
+        categoryService.deleteAll()
+        log.warn("Admin: Database reset! Deleted {} questions, {} categories", questionCount, categoryCount)
+        return ResponseEntity.ok(mapOf(
+            "questionsDeleted" to questionCount,
+            "categoriesDeleted" to categoryCount
+        ))
     }
 }

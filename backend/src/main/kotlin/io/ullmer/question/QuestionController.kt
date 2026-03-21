@@ -1,12 +1,10 @@
 package io.ullmer.question
 
 import io.ullmer.category.CategoryService
-import io.ullmer.user.VoteDirection
 import org.slf4j.LoggerFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
-data class VoteRequest(val direction: VoteDirection)
 data class SubmitRequest(val text: String, val categoryId: String, val faq: String? = null)
 
 @RestController
@@ -62,16 +60,6 @@ class QuestionController(
             return ResponseEntity.notFound().build()
         }
         return ResponseEntity.ok(question)
-    }
-
-    @PostMapping("/{id}/vote")
-    fun vote(
-        @PathVariable id: String,
-        @RequestBody request: VoteRequest
-    ): ResponseEntity<Question> {
-        log.info("Vote {} on questionId={}", request.direction, id)
-        val updated = questionService.vote(id, request.direction)
-        return ResponseEntity.ok(updated)
     }
 
     @PostMapping("/submit")

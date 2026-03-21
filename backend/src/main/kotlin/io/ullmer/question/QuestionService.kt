@@ -1,6 +1,5 @@
 package io.ullmer.question
 
-import io.ullmer.user.VoteDirection
 import org.slf4j.LoggerFactory
 import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.mongodb.core.aggregate
@@ -62,19 +61,9 @@ class QuestionService(
         questionRepository.deleteById(id)
     }
 
-    fun vote(questionId: String, direction: VoteDirection): Question {
-        log.info("Processing vote: questionId={} direction={}", questionId, direction)
-        questionRepository.findById(questionId)
-            .orElseThrow { NoSuchElementException("Question not found: $questionId") }
-
-        val field = if (direction == VoteDirection.UP) "votesUp" else "votesDown"
-        mongoTemplate.updateFirst(
-            Query(Criteria.where("_id").`is`(questionId)),
-            Update().inc(field, 1),
-            Question::class.java
-        )
-
-        return questionRepository.findById(questionId).get()
+    fun deleteAll() {
+        questionRepository.deleteAll()
+        log.info("All questions deleted")
     }
 
     fun submit(text: String, categoryId: String, faq: String? = null): Question {

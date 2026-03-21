@@ -39,4 +39,9 @@ class CategoryService(private val categoryRepository: CategoryRepository) {
         log.info("Category deleted: id={}", id)
         categoryRepository.deleteById(id)
     }
+
+    fun deleteAll() {
+        categoryRepository.deleteAll()
+        log.info("All categories deleted")
+    }
 }

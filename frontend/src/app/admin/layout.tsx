@@ -89,6 +89,12 @@ export default function AdminLayout({
           >
             🔐 Passkeys
           </Link>
+          <Link
+            href="/admin/daten"
+            className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+          >
+            💾 Daten
+          </Link>
           <div className="flex-1" />
           <Link
             href="/"

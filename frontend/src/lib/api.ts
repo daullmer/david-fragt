@@ -64,17 +64,6 @@ export async function getDailyQuestion(): Promise<Question | null> {
   }
 }
 
-export async function voteQuestion(
-  questionId: string,
-  direction: "UP" | "DOWN"
-): Promise<Question> {
-  return fetchApi<Question>(`/api/questions/${encodeURIComponent(questionId)}/vote`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ direction }),
-  });
-}
-
 export async function submitQuestion(
   text: string,
   categoryId: string,
@@ -170,6 +159,26 @@ export async function deleteCategory(id: string): Promise<void> {
   await fetch(`${base}/api/admin/categories/${encodeURIComponent(id)}`, {
     method: "DELETE",
     credentials: "include",
+  });
+}
+
+// --- Export / Import / Reset ---
+
+export async function exportData(): Promise<{ questions: Question[]; categories: Category[] }> {
+  return fetchApi<{ questions: Question[]; categories: Category[] }>("/api/admin/export");
+}
+
+export async function importData(data: { questions?: Question[]; categories?: Category[] }): Promise<{ questionsImported: number; categoriesImported: number }> {
+  return fetchApi<{ questionsImported: number; categoriesImported: number }>("/api/admin/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+export async function resetDatabase(): Promise<{ questionsDeleted: number; categoriesDeleted: number }> {
+  return fetchApi<{ questionsDeleted: number; categoriesDeleted: number }>("/api/admin/reset", {
+    method: "POST",
   });
 }
 

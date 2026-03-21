@@ -274,9 +274,6 @@ export default function FragenPage() {
                       >
                         {q.status}
                       </span>
-                      <span>
-                        👍 {q.votesUp} 👎 {q.votesDown}
-                      </span>
                       {q.faq && (
                         <button
                           onClick={() =>

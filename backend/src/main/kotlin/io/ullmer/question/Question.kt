@@ -16,8 +16,6 @@ data class Question(
     val text: String,
     val status: QuestionStatus = QuestionStatus.PENDING,
     val submittedBy: String? = null,
-    val votesUp: Int = 0,
-    val votesDown: Int = 0,
     val faq: String? = null,
     val dailyDate: LocalDate? = null,
     val reviewedBy: String? = null,
