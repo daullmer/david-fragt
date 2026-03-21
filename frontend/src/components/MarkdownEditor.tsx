@@ -81,7 +81,7 @@ export default function MarkdownEditor({
             key={btn.label}
             type="button"
             title={btn.title}
-            onClick={() => "wrap" in btn ? wrapSelection(btn.wrap[0], btn.wrap[1]) : insertPrefix(btn.prefix)}
+            onClick={() => btn.wrap ? wrapSelection(btn.wrap[0], btn.wrap[1]) : insertPrefix(btn.prefix!)}
             className="px-2.5 py-1 text-xs font-medium rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
           >
             {btn.label}
