@@ -77,13 +77,14 @@ class QuestionService(
         return questionRepository.findById(questionId).get()
     }
 
-    fun submit(text: String, categoryId: String): Question {
+    fun submit(text: String, categoryId: String, faq: String? = null): Question {
         log.info("New question submitted in categoryId={}", categoryId)
         return questionRepository.save(
             Question(
                 text = text,
                 categoryId = categoryId,
-                status = QuestionStatus.PENDING
+                status = QuestionStatus.PENDING,
+                faq = faq
             )
         )
     }

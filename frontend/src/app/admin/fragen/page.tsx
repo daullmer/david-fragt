@@ -9,6 +9,8 @@ import {
   createQuestion,
   updateQuestion,
 } from "@/lib/api";
+import MarkdownEditor from "@/components/MarkdownEditor";
+import MarkdownContent from "@/components/MarkdownContent";
 
 export default function FragenPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -16,12 +18,15 @@ export default function FragenPage() {
   const [filter, setFilter] = useState<string>("ALL");
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
+  const [editFaq, setEditFaq] = useState("");
   const [editCategoryId, setEditCategoryId] = useState("");
   const [editStatus, setEditStatus] = useState<string>("PUBLISHED");
   const [showCreate, setShowCreate] = useState(false);
   const [newText, setNewText] = useState("");
+  const [newFaq, setNewFaq] = useState("");
   const [newCategoryId, setNewCategoryId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -56,14 +61,22 @@ export default function FragenPage() {
     e.preventDefault();
     if (!newText.trim() || !newCategoryId) return;
     const created = await createQuestion(newText.trim(), newCategoryId);
-    setQuestions((prev) => [created, ...prev]);
+    // Update FAQ if provided
+    if (newFaq.trim()) {
+      const updated = await updateQuestion(created.id, { faq: newFaq.trim() } as Partial<Question>);
+      setQuestions((prev) => [updated, ...prev]);
+    } else {
+      setQuestions((prev) => [created, ...prev]);
+    }
     setNewText("");
+    setNewFaq("");
     setShowCreate(false);
   };
 
   const startEdit = (q: Question) => {
     setEditing(q.id);
     setEditText(q.text);
+    setEditFaq(q.faq || "");
     setEditCategoryId(q.categoryId);
     setEditStatus(q.status);
   };
@@ -73,6 +86,7 @@ export default function FragenPage() {
       text: editText,
       categoryId: editCategoryId,
       status: editStatus as Question["status"],
+      faq: editFaq.trim() || null,
     } as Partial<Question>);
     setQuestions((prev) => prev.map((q) => (q.id === id ? updated : q)));
     setEditing(null);
@@ -107,33 +121,48 @@ export default function FragenPage() {
       {showCreate && (
         <form
           onSubmit={handleCreate}
-          className="bg-white dark:bg-gray-800 rounded-xl shadow p-4 mb-6 flex gap-3"
+          className="bg-white dark:bg-gray-800 rounded-xl shadow p-4 mb-6 space-y-3"
         >
-          <input
-            type="text"
-            value={newText}
-            onChange={(e) => setNewText(e.target.value)}
-            placeholder="Neue Frage …"
-            className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white"
-            required
-          />
-          <select
-            value={newCategoryId}
-            onChange={(e) => setNewCategoryId(e.target.value)}
-            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white"
-          >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.icon} {c.name}
-              </option>
-            ))}
-          </select>
-          <button
-            type="submit"
-            className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
-          >
-            Erstellen
-          </button>
+          <div className="flex gap-3">
+            <input
+              type="text"
+              value={newText}
+              onChange={(e) => setNewText(e.target.value)}
+              placeholder="Neue Frage …"
+              className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white"
+              required
+            />
+            <select
+              value={newCategoryId}
+              onChange={(e) => setNewCategoryId(e.target.value)}
+              className="rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white"
+            >
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.icon} {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+              Zusatzinfo / FAQ (Markdown, optional)
+            </label>
+            <MarkdownEditor
+              value={newFaq}
+              onChange={setNewFaq}
+              rows={4}
+              placeholder="Hintergrundinfos zur Frage…"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="px-4 py-2 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700"
+            >
+              Erstellen
+            </button>
+          </div>
         </form>
       )}
 
@@ -156,6 +185,23 @@ export default function FragenPage() {
                     onChange={(e) => setEditText(e.target.value)}
                     className="rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-white"
                   />
+                  <div>
+                    <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                      Zusatzinfo / FAQ (Markdown)
+                    </label>
+                    <MarkdownEditor
+                      value={editFaq}
+                      onChange={setEditFaq}
+                      rows={6}
+                      placeholder="Hintergrundinfos zur Frage…"
+                    />
+                    {editFaq.trim() && (
+                      <div className="mt-2 p-3 rounded-lg bg-gray-50 dark:bg-gray-700 text-sm text-gray-700 dark:text-gray-300">
+                        <p className="text-xs font-medium text-gray-400 mb-2">Vorschau:</p>
+                        <MarkdownContent content={editFaq} />
+                      </div>
+                    )}
+                  </div>
                   <div className="flex gap-3">
                     <select
                       value={editCategoryId}
@@ -213,7 +259,22 @@ export default function FragenPage() {
                       <span>
                         👍 {q.votesUp} 👎 {q.votesDown}
                       </span>
+                      {q.faq && (
+                        <button
+                          onClick={() =>
+                            setExpandedFaq(expandedFaq === q.id ? null : q.id)
+                          }
+                          className="text-indigo-500 hover:text-indigo-700"
+                        >
+                          {expandedFaq === q.id ? "▼ FAQ" : "▶ FAQ"}
+                        </button>
+                      )}
                     </div>
+                    {expandedFaq === q.id && q.faq && (
+                      <div className="mt-3 p-3 rounded-lg bg-gray-50 dark:bg-gray-700 text-sm text-gray-700 dark:text-gray-300">
+                        <MarkdownContent content={q.faq} />
+                      </div>
+                    )}
                   </div>
                   <div className="flex gap-2 shrink-0">
                     <button

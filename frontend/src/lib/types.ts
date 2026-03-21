@@ -8,11 +8,6 @@ export interface Category {
   createdAt: string;
 }
 
-export interface Faq {
-  question: string;
-  answer: string;
-}
-
 export interface Question {
   id: string;
   categoryId: string;
@@ -21,7 +16,7 @@ export interface Question {
   submittedBy: string | null;
   votesUp: number;
   votesDown: number;
-  faqs: Faq[];
+  faq: string | null;
   dailyDate: string | null;
   reviewedBy: string | null;
   reviewNote: string | null;

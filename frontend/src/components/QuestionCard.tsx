@@ -54,18 +54,9 @@ export default function QuestionCard({ question, loading }: QuestionCardProps) {
         {q.text}
       </p>
 
-      {q.faqs.length > 0 && (
-        <div className="mt-6 text-left space-y-2">
-          {q.faqs.map((faq, i) => (
-            <details key={i} className="group">
-              <summary className="cursor-pointer text-sm text-indigo-600 dark:text-indigo-400 font-medium">
-                {faq.question}
-              </summary>
-              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400 pl-4">
-                {faq.answer}
-              </p>
-            </details>
-          ))}
+      {q.faq && (
+        <div className="mt-6 text-left text-sm text-gray-600 dark:text-gray-400">
+          <p className="whitespace-pre-wrap">{q.faq}</p>
         </div>
       )}
 

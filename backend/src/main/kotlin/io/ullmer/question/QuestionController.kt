@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
 data class VoteRequest(val direction: VoteDirection)
-data class SubmitRequest(val text: String, val categoryId: String)
+data class SubmitRequest(val text: String, val categoryId: String, val faq: String? = null)
 
 @RestController
 @RequestMapping("/api/questions")
@@ -16,6 +16,12 @@ class QuestionController(
     private val categoryService: CategoryService
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
+
+    @GetMapping("")
+    fun getAll(): ResponseEntity<List<Question>> {
+        log.debug("GET /api/questions")
+        return ResponseEntity.ok(questionService.findAllPublished())
+    }
 
     @GetMapping("/random")
     fun getRandom(@RequestParam(required = false) category: String?): ResponseEntity<Question> {
@@ -71,7 +77,7 @@ class QuestionController(
     @PostMapping("/submit")
     fun submit(@RequestBody request: SubmitRequest): ResponseEntity<Question> {
         log.info("Question submitted for categoryId={}", request.categoryId)
-        val question = questionService.submit(request.text, request.categoryId)
+        val question = questionService.submit(request.text, request.categoryId, request.faq)
         return ResponseEntity.status(201).body(question)
     }
 }

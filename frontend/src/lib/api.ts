@@ -29,6 +29,10 @@ export async function getCategories(): Promise<Category[]> {
   return fetchApi<Category[]>("/api/categories");
 }
 
+export async function getAllQuestions(): Promise<Question[]> {
+  return fetchApi<Question[]>("/api/questions");
+}
+
 export async function getRandomQuestion(
   categorySlug?: string
 ): Promise<Question | null> {
@@ -69,12 +73,13 @@ export async function voteQuestion(
 
 export async function submitQuestion(
   text: string,
-  categoryId: string
+  categoryId: string,
+  faq?: string
 ): Promise<Question> {
   return fetchApi<Question>("/api/questions/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, categoryId }),
+    body: JSON.stringify({ text, categoryId, faq: faq || null }),
   });
 }
 

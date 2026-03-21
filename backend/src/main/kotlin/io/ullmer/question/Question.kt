@@ -9,11 +9,6 @@ enum class QuestionStatus {
     PUBLISHED, PENDING, REJECTED
 }
 
-data class Faq(
-    val question: String,
-    val answer: String
-)
-
 @Document(collection = "questions")
 data class Question(
     @Id val id: String? = null,
@@ -23,7 +18,7 @@ data class Question(
     val submittedBy: String? = null,
     val votesUp: Int = 0,
     val votesDown: Int = 0,
-    val faqs: List<Faq> = emptyList(),
+    val faq: String? = null,
     val dailyDate: LocalDate? = null,
     val reviewedBy: String? = null,
     val reviewNote: String? = null,

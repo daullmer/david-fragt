@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Category, Question } from "@/lib/types";
-import { getRandomQuestion } from "@/lib/api";
+import { getRandomQuestion, getCategories } from "@/lib/api";
+import MarkdownContent from "@/components/MarkdownContent";
 
 const pastelColors = [
   { bg: "#e8d8d8", text: "#5c4040" }, // dusty rose
@@ -16,6 +17,11 @@ const pastelColors = [
   { bg: "#d8e8e2", text: "#405c52" }, // mint
 ];
 
+interface HistoryEntry {
+  question: Question;
+  colorIndex: number;
+}
+
 interface HomeClientProps {
   initialCategories: Category[];
   initialQuestion: Question | null;
@@ -25,6 +31,7 @@ export default function HomeClient({
   initialCategories,
   initialQuestion,
 }: HomeClientProps) {
+  const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [mode, setMode] = useState<"categories" | "questions">("categories");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(initialQuestion);
@@ -33,6 +40,17 @@ export default function HomeClient({
   );
   const [loading, setLoading] = useState(false);
   const [fade, setFade] = useState(true);
+  const [showShareToast, setShowShareToast] = useState(false);
+
+  // History stack for back navigation
+  const historyRef = useRef<HistoryEntry[]>([]);
+
+  // Fetch categories client-side if server-side fetch failed
+  useEffect(() => {
+    if (categories.length === 0) {
+      getCategories().then(setCategories).catch(() => {});
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickNextColor = useCallback((current: number) => {
     let next;
@@ -47,6 +65,11 @@ export default function HomeClient({
       setLoading(true);
       setFade(false);
 
+      // Push current question to history before moving on
+      if (question) {
+        historyRef.current.push({ question, colorIndex });
+      }
+
       // Wait for fade-out
       await new Promise((r) => setTimeout(r, 300));
 
@@ -59,11 +82,26 @@ export default function HomeClient({
         setTimeout(() => setFade(true), 50);
       }
     },
-    [pickNextColor]
+    [pickNextColor, question, colorIndex]
   );
+
+  const goBack = useCallback(() => {
+    const prev = historyRef.current.pop();
+    if (!prev) {
+      setMode("categories");
+      return;
+    }
+    setFade(false);
+    setTimeout(() => {
+      setQuestion(prev.question);
+      setColorIndex(prev.colorIndex);
+      setTimeout(() => setFade(true), 50);
+    }, 300);
+  }, []);
 
   const handleCategorySelect = async (slug: string | null) => {
     setSelectedCategory(slug);
+    historyRef.current = []; // Reset history on new category
     setLoading(true);
     const newColorIndex = pickNextColor(colorIndex);
     setColorIndex(newColorIndex);
@@ -85,6 +123,19 @@ export default function HomeClient({
     }
   }, [loading, selectedCategory, fetchNext]);
 
+  const handleShare = useCallback(() => {
+    if (!question) return;
+    const url = `${window.location.origin}/frage/${question.id}`;
+    if (navigator.share) {
+      navigator.share({ title: question.text, url }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(url).then(() => {
+        setShowShareToast(true);
+        setTimeout(() => setShowShareToast(false), 2000);
+      }).catch(() => {});
+    }
+  }, [question]);
+
   // Keyboard navigation
   useEffect(() => {
     if (mode !== "questions") return;
@@ -98,14 +149,18 @@ export default function HomeClient({
         e.preventDefault();
         handleNextQuestion();
       }
-      if (e.key === "Escape" || e.key === "ArrowLeft") {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goBack();
+      }
+      if (e.key === "Escape") {
         setMode("categories");
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mode, handleNextQuestion]);
+  }, [mode, handleNextQuestion, goBack]);
 
   const color = pastelColors[colorIndex];
 
@@ -145,7 +200,7 @@ export default function HomeClient({
             </span>
           </button>
 
-          {initialCategories.map((cat, i) => {
+          {categories.map((cat, i) => {
             const c = pastelColors[i % pastelColors.length];
             return (
               <button
@@ -170,6 +225,13 @@ export default function HomeClient({
 
         <div className="mt-10 md:mt-16 flex gap-6 shrink-0">
           <Link
+            href="/fragen"
+            className="text-xs sm:text-sm transition-opacity hover:opacity-70"
+            style={{ color: "#b0a8a0" }}
+          >
+            📋 Alle Fragen
+          </Link>
+          <Link
             href="/einreichen"
             className="text-xs sm:text-sm transition-opacity hover:opacity-70"
             style={{ color: "#b0a8a0" }}
@@ -191,21 +253,52 @@ export default function HomeClient({
   // ── Fullscreen Question ───────────────────────────
   return (
     <div
-      onClick={handleNextQuestion}
-      className="fixed inset-0 flex items-center justify-center p-8 sm:p-12 md:p-16 lg:p-24 cursor-pointer select-none transition-colors duration-700 ease-in-out"
+      className="fixed inset-0 flex flex-col items-center justify-center overflow-y-auto transition-colors duration-700 ease-in-out"
       style={{ backgroundColor: color.bg }}
     >
       <div
-        className="max-w-5xl w-full text-center transition-opacity duration-300 ease-in-out"
+        className="max-w-5xl w-full text-center px-8 py-16 sm:py-20 transition-opacity duration-300 ease-in-out"
         style={{ opacity: fade ? 1 : 0 }}
       >
         {question ? (
-          <p
-            className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-light leading-snug sm:leading-snug md:leading-relaxed"
-            style={{ color: color.text }}
-          >
-            {question.text}
-          </p>
+          <>
+            <p
+              className={`font-light leading-snug sm:leading-snug md:leading-relaxed ${question.faq ? "text-xl sm:text-2xl md:text-3xl lg:text-4xl" : "text-2xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl"}`}
+              style={{ color: color.text }}
+            >
+              {question.text}
+            </p>
+
+            {question.faq && (
+              <div
+                className="mt-8 mx-auto max-w-2xl text-left text-sm sm:text-base leading-relaxed"
+                style={{ color: color.text }}
+              >
+                <hr className="mb-6 border-current opacity-20" />
+                <MarkdownContent content={question.faq} />
+              </div>
+            )}
+
+            {/* Navigation buttons below question */}
+            <div className="mt-10 flex items-center justify-center gap-6">
+              <button
+                onClick={goBack}
+                disabled={historyRef.current.length === 0}
+                className="text-xs sm:text-sm opacity-30 hover:opacity-70 transition-opacity duration-300 disabled:opacity-10 disabled:cursor-default"
+                style={{ color: color.text }}
+              >
+                ← Letzte Frage
+              </button>
+              <button
+                onClick={handleNextQuestion}
+                disabled={loading}
+                className="text-xs sm:text-sm opacity-30 hover:opacity-70 transition-opacity duration-300 disabled:opacity-10"
+                style={{ color: color.text }}
+              >
+                Nächste Frage →
+              </button>
+            </div>
+          </>
         ) : (
           <p
             className="text-xl sm:text-2xl font-light"
@@ -218,20 +311,37 @@ export default function HomeClient({
 
       {/* Back to categories */}
       <button
-        onClick={(e) => {
-          e.stopPropagation();
-          setMode("categories");
-        }}
+        onClick={() => setMode("categories")}
         className="fixed top-5 left-5 sm:top-8 sm:left-8 text-xs sm:text-sm opacity-25 hover:opacity-60 transition-opacity duration-300"
         style={{ color: color.text }}
       >
         ← Kategorien
       </button>
 
+      {/* Share button */}
+      {question && (
+        <button
+          onClick={handleShare}
+          className="fixed top-5 right-5 sm:top-8 sm:right-8 text-[10px] sm:text-xs opacity-20 hover:opacity-60 transition-opacity duration-300"
+          style={{ color: color.text }}
+        >
+          🔗 Teilen
+        </button>
+      )}
+
+      {/* Share toast */}
+      {showShareToast && (
+        <div
+          className="fixed top-14 right-5 sm:top-16 sm:right-8 text-xs px-3 py-1.5 rounded-full opacity-70"
+          style={{ backgroundColor: color.text, color: color.bg }}
+        >
+          Link kopiert!
+        </div>
+      )}
+
       {/* Submit question link — very small in corner */}
       <Link
         href="/einreichen"
-        onClick={(e) => e.stopPropagation()}
         className="fixed bottom-5 right-5 sm:bottom-8 sm:right-8 text-[10px] sm:text-xs opacity-15 hover:opacity-50 transition-opacity duration-300"
         style={{ color: color.text }}
       >

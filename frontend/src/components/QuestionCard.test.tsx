@@ -11,12 +11,7 @@ const mockQuestion: Question = {
   submittedBy: null,
   votesUp: 5,
   votesDown: 1,
-  faqs: [
-    {
-      question: "Mit wem bin ich unterwegs?",
-      answer: "Mit deiner besten Freundin.",
-    },
-  ],
+  faq: "Hintergrundinfos zur Frage.",
   dailyDate: null,
   reviewedBy: null,
   reviewNote: null,
@@ -37,10 +32,9 @@ describe("QuestionCard", () => {
     expect(screen.getAllByText(/👎/).length).toBeGreaterThan(0);
   });
 
-  it("renders FAQ entries", () => {
+  it("renders FAQ text", () => {
     render(<QuestionCard question={mockQuestion} />);
-    const details = document.querySelector("details");
-    expect(details).toBeInTheDocument();
+    expect(screen.getAllByText("Hintergrundinfos zur Frage.").length).toBeGreaterThan(0);
   });
 
   it("renders empty state when no question", () => {

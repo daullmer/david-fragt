@@ -8,6 +8,7 @@ import { getCategories, submitQuestion } from "@/lib/api";
 export default function EinreichenClient() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [text, setText] = useState("");
+  const [faq, setFaq] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -29,9 +30,10 @@ export default function EinreichenClient() {
     setSubmitting(true);
     setError(null);
     try {
-      await submitQuestion(text.trim(), categoryId);
+      await submitQuestion(text.trim(), categoryId, faq.trim() || undefined);
       setSuccess(true);
       setText("");
+      setFaq("");
     } catch {
       setError("Einreichen fehlgeschlagen. Bitte versuche es erneut.");
     } finally {
@@ -117,6 +119,29 @@ export default function EinreichenClient() {
               />
               <p className="text-xs mt-1 text-right" style={{ color: "#b0a8a0" }}>
                 {text.length}/500
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="faq"
+                className="block text-sm font-medium mb-2"
+                style={{ color: "#5a5555" }}
+              >
+                Zusatzinfo (optional)
+              </label>
+              <textarea
+                id="faq"
+                value={faq}
+                onChange={(e) => setFaq(e.target.value)}
+                placeholder="Hintergrundinfos, Kontext oder weiterführende Gedanken…"
+                rows={4}
+                maxLength={2000}
+                className="w-full rounded-xl border px-4 py-2.5 resize-none placeholder:text-gray-400"
+                style={{ borderColor: "#d8d0c8", backgroundColor: "#fff", color: "#4a4545" }}
+              />
+              <p className="text-xs mt-1 text-right" style={{ color: "#b0a8a0" }}>
+                {faq.length}/2000
               </p>
             </div>
 

@@ -18,14 +18,34 @@ German conversation-starter app with curated questions across categories like "A
 - MongoDB 7 (or Docker)
 - Docker & Docker Compose (for containerized setup)
 
-## Quick Start (Docker)
+## Local Development
+
+### 1. Start MongoDB via Docker
 
 ```bash
-docker compose up --build
+docker compose up mongodb
 ```
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8080
+This starts only the MongoDB container on `localhost:27017`.
+
+### 2. Start the Backend
+
+```bash
+cd backend
+./gradlew bootRun
+```
+
+Runs on http://localhost:8080 and connects to MongoDB at `localhost:27017` by default.
+
+### 3. Start the Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Runs on http://localhost:3000 and talks to the backend at `localhost:8080`.
 
 ### Seed the database
 
@@ -33,24 +53,16 @@ docker compose up --build
 mongosh mongodb://localhost:27017/davidfragt seed.js
 ```
 
-## Local Development
+## Full Docker Setup
 
-### Backend
-
-```bash
-cd backend
-./gradlew bootRun
-```
-
-Requires MongoDB running on `localhost:27017`.
-
-### Frontend
+To run **everything** (MongoDB, backend, frontend) in containers:
 
 ```bash
-cd frontend
-npm install
-npm run dev
+docker compose up --build
 ```
+
+- Frontend: http://localhost:3000
+- Backend API: http://localhost:8080
 
 ## Testing
 
