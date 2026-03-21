@@ -11,23 +11,24 @@ import com.yubico.webauthn.data.ByteArray as WebAuthnByteArray
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
+import java.net.URI
 import java.util.*
 
 @Service
 class WebAuthnService(
     private val credentialRepo: WebAuthnCredentialRepository,
-    @Value("\${app.webauthn.rp-id}") private val rpId: String,
-    @Value("\${app.webauthn.rp-name}") private val rpName: String,
-    @Value("\${app.webauthn.origin}") private val origin: String
+    @Value("\${app.frontend-url}") private val frontendUrl: String
 ) : CredentialRepository {
 
     private val log = LoggerFactory.getLogger(javaClass)
 
     val relyingParty: RelyingParty by lazy {
+        val uri = URI.create(frontendUrl)
+        val rpId = uri.host
         RelyingParty.builder()
-            .identity(RelyingPartyIdentity.builder().id(rpId).name(rpName).build())
+            .identity(RelyingPartyIdentity.builder().id(rpId).name("David fragt").build())
             .credentialRepository(this)
-            .origins(setOf(origin))
+            .origins(setOf(frontendUrl))
             .build()
     }
 

@@ -11,12 +11,13 @@ services:
     ports:
       - "8080:8080"
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/davidfragt
-      CORS_ORIGINS: http://localhost:3000
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
-      WEBAUTHN_RP_ID: localhost
-      WEBAUTHN_RP_NAME: David fragt
-      WEBAUTHN_ORIGIN: http://localhost:3000
+      MONGODB_URI: ${MONGODB_URI}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID}
+      WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME}
+      WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN}
     depends_on:
       - mongodb
 
@@ -25,7 +26,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      PUBLIC_API_URL: http://localhost:8080
+      API_URL: ${API_URL}
+      PUBLIC_API_URL: ${PUBLIC_API_URL}
     depends_on:
       - backend
 
