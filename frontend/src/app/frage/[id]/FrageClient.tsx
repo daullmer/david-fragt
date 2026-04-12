@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Question } from "@/lib/types";
 import { getQuestionById } from "@/lib/api";
@@ -8,6 +9,7 @@ import MarkdownContent from "@/components/MarkdownContent";
 import { pastelColors } from "@/lib/colors";
 
 export default function FrageClient({ id }: { id: string }) {
+  const router = useRouter();
   const [question, setQuestion] = useState<Question | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -84,13 +86,16 @@ export default function FrageClient({ id }: { id: string }) {
         )}
       </div>
 
-      <Link
-        href="/"
+      <button
+        onClick={() => {
+          const fromSameOrigin = document.referrer.startsWith(window.location.origin);
+          fromSameOrigin ? router.back() : router.push("/");
+        }}
         className="fixed top-5 left-5 sm:top-8 sm:left-8 text-xs sm:text-sm opacity-30 hover:opacity-70 transition-opacity duration-300"
         style={{ color: color.text }}
       >
         ← Mehr Fragen
-      </Link>
+      </button>
     </div>
   );
 }
