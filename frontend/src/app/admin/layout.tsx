@@ -55,6 +55,8 @@ export default function AdminLayout({
 
   return (
     <div className="min-h-dvh bg-gray-50 dark:bg-gray-900 pb-[env(safe-area-inset-bottom)]">
+      <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content="#1f2937" media="(prefers-color-scheme: dark)" />
       <nav className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         {/* Top bar */}
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
