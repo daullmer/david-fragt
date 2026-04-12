@@ -11,6 +11,8 @@ import {
 } from "@/lib/api";
 import MarkdownEditor from "@/components/MarkdownEditor";
 import MarkdownContent from "@/components/MarkdownContent";
+import Toast from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 
 export default function FragenPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -28,6 +30,7 @@ export default function FragenPage() {
   const [newCategoryId, setNewCategoryId] = useState("");
   const [loading, setLoading] = useState(true);
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
+  const { toast, show } = useToast();
 
   const load = async () => {
     setLoading(true);
@@ -58,24 +61,38 @@ export default function FragenPage() {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Frage wirklich löschen?")) return;
-    await deleteQuestion(id);
-    setQuestions((prev) => prev.filter((q) => q.id !== id));
+    try {
+      await deleteQuestion(id);
+      setQuestions((prev) => prev.filter((q) => q.id !== id));
+      show("Frage gelöscht.");
+    } catch {
+      show("Fehler beim Löschen.", "error");
+    }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newText.trim() || !newCategoryId) return;
-    const created = await createQuestion(newText.trim(), newCategoryId);
-    // Update FAQ if provided
-    if (newFaq.trim()) {
-      const updated = await updateQuestion(created.id, { faq: newFaq.trim() } as Partial<Question>);
-      setQuestions((prev) => [updated, ...prev]);
-    } else {
-      setQuestions((prev) => [created, ...prev]);
+    try {
+      const created = await createQuestion(newText.trim(), newCategoryId);
+      if (newFaq.trim()) {
+        const updated = await updateQuestion(created.id, {
+          text: created.text,
+          categoryId: created.categoryId,
+          status: created.status,
+          faq: newFaq.trim(),
+        } as Partial<Question>);
+        setQuestions((prev) => [updated, ...prev]);
+      } else {
+        setQuestions((prev) => [created, ...prev]);
+      }
+      setNewText("");
+      setNewFaq("");
+      setShowCreate(false);
+      show("Frage erstellt.");
+    } catch {
+      show("Fehler beim Erstellen.", "error");
     }
-    setNewText("");
-    setNewFaq("");
-    setShowCreate(false);
   };
 
   const startEdit = (q: Question) => {
@@ -87,23 +104,28 @@ export default function FragenPage() {
   };
 
   const handleUpdate = async (id: string) => {
-    const updated = await updateQuestion(id, {
-      text: editText,
-      categoryId: editCategoryId,
-      status: editStatus as Question["status"],
-      faq: editFaq.trim() || null,
-    } as Partial<Question>);
-    setQuestions((prev) => prev.map((q) => (q.id === id ? updated : q)));
-    setEditing(null);
+    try {
+      const updated = await updateQuestion(id, {
+        text: editText,
+        categoryId: editCategoryId,
+        status: editStatus as Question["status"],
+        faq: editFaq.trim() || null,
+      } as Partial<Question>);
+      setQuestions((prev) => prev.map((q) => (q.id === id ? updated : q)));
+      setEditing(null);
+      show("Änderungen gespeichert.");
+    } catch {
+      show("Fehler beim Speichern.", "error");
+    }
   };
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col gap-4 mb-6 md:flex-row md:items-center md:justify-between">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
           Fragen ({filtered.length})
         </h1>
-        <div className="flex gap-3">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -141,7 +163,7 @@ export default function FragenPage() {
           onSubmit={handleCreate}
           className="bg-white dark:bg-gray-800 rounded-xl shadow p-4 mb-6 space-y-3"
         >
-          <div className="flex gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <input
               type="text"
               value={newText}
@@ -256,7 +278,7 @@ export default function FragenPage() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
                   <div className="flex-1 min-w-0">
                     <p className="text-gray-900 dark:text-white font-medium">
                       {q.text}
@@ -291,13 +313,13 @@ export default function FragenPage() {
                       </div>
                     )}
                   </div>
-                  <div className="flex gap-2 shrink-0">
+                  <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
                     {q.status === "PUBLISHED" && (
                       <button
                         onClick={() => {
                           const url = `${window.location.origin}/frage/${q.id}`;
                           navigator.clipboard.writeText(url);
-                          alert(`Link kopiert: ${url}`);
+                          show("Link kopiert!");
                         }}
                         className="px-3 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                         title="Link kopieren"
@@ -324,6 +346,7 @@ export default function FragenPage() {
           ))}
         </div>
       )}
+      <Toast toast={toast} />
     </div>
   );
 }

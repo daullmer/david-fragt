@@ -8,6 +8,8 @@ import {
   updateCategory,
   deleteCategory,
 } from "@/lib/api";
+import Toast from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 
 export default function KategorienPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -24,6 +26,7 @@ export default function KategorienPage() {
   const [newDesc, setNewDesc] = useState("");
   const [newIcon, setNewIcon] = useState("");
   const [newSort, setNewSort] = useState(0);
+  const { toast, show } = useToast();
 
   const load = async () => {
     setLoading(true);
@@ -41,20 +44,25 @@ export default function KategorienPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newSlug.trim()) return;
-    const created = await createCategory({
-      name: newName.trim(),
-      slug: newSlug.trim(),
-      description: newDesc.trim(),
-      icon: newIcon.trim() || undefined,
-      sortOrder: newSort,
-    });
-    setCategories((prev) => [...prev, created]);
-    setNewName("");
-    setNewSlug("");
-    setNewDesc("");
-    setNewIcon("");
-    setNewSort(0);
-    setShowCreate(false);
+    try {
+      const created = await createCategory({
+        name: newName.trim(),
+        slug: newSlug.trim(),
+        description: newDesc.trim(),
+        icon: newIcon.trim() || undefined,
+        sortOrder: newSort,
+      });
+      setCategories((prev) => [...prev, created]);
+      setNewName("");
+      setNewSlug("");
+      setNewDesc("");
+      setNewIcon("");
+      setNewSort(0);
+      setShowCreate(false);
+      show("Kategorie erstellt.");
+    } catch {
+      show("Fehler beim Erstellen.", "error");
+    }
   };
 
   const startEdit = (c: Category) => {
@@ -67,21 +75,31 @@ export default function KategorienPage() {
   };
 
   const handleUpdate = async (id: string) => {
-    const updated = await updateCategory(id, {
-      name: editName,
-      slug: editSlug,
-      description: editDesc,
-      icon: editIcon || null,
-      sortOrder: editSort,
-    } as Partial<Category>);
-    setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)));
-    setEditing(null);
+    try {
+      const updated = await updateCategory(id, {
+        name: editName,
+        slug: editSlug,
+        description: editDesc,
+        icon: editIcon || null,
+        sortOrder: editSort,
+      } as Partial<Category>);
+      setCategories((prev) => prev.map((c) => (c.id === id ? updated : c)));
+      setEditing(null);
+      show("Änderungen gespeichert.");
+    } catch {
+      show("Fehler beim Speichern.", "error");
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Kategorie wirklich löschen?")) return;
-    await deleteCategory(id);
-    setCategories((prev) => prev.filter((c) => c.id !== id));
+    try {
+      await deleteCategory(id);
+      setCategories((prev) => prev.filter((c) => c.id !== id));
+      show("Kategorie gelöscht.");
+    } catch {
+      show("Fehler beim Löschen.", "error");
+    }
   };
 
   return (
@@ -216,7 +234,7 @@ export default function KategorienPage() {
                   </div>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-4">
                   <div>
                     <p className="text-gray-900 dark:text-white font-medium">
                       {c.icon} {c.name}
@@ -225,7 +243,7 @@ export default function KategorienPage() {
                       /{c.slug} · {c.description}
                     </p>
                   </div>
-                  <div className="flex gap-2 shrink-0">
+                  <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
                     <button
                       onClick={() => startEdit(c)}
                       className="px-3 py-1 text-xs text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 rounded-lg transition-colors"
@@ -245,6 +263,7 @@ export default function KategorienPage() {
           ))}
         </div>
       )}
+      <Toast toast={toast} />
     </div>
   );
 }
