@@ -1,102 +1,152 @@
 # David fragt
 
-> Fragen, die zum Reden bringen.
+Questions that spark real conversations.
 
-German conversation-starter app with curated questions across categories like "A oder B", "Würdest du eher", "Deep Talk", and more.
+David fragt is a German conversation app with curated prompts across multiple categories (for example A or B, Deep Talk, Getting to Know Each Other, Party). The project consists of a Next.js frontend, a Kotlin/Spring Boot backend, and MongoDB.
 
-## Tech Stack
+## Highlights
 
-- **Backend:** Kotlin + Spring Boot 3.4, Spring Data MongoDB
-- **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS v4
-- **Database:** MongoDB 7
-- **CI/CD:** GitHub Actions → GHCR.io
+- Category-based questions and random prompts
+- Question submission with moderation workflow
+- Admin area with login, passkeys, and data tools
+- Docker setup for local development and production
+- CI with automated build and push of multi-arch images to GHCR
+
+## Architecture
+
+- Frontend: Next.js 16, React 19, Tailwind CSS v4
+- Backend: Kotlin, Spring Boot 3.4, Spring Security, MongoDB
+- Database: MongoDB 7
+- Deployment: Docker Compose + GHCR Images
 
 ## Prerequisites
 
-- Java 21+ (JDK)
 - Node.js 20+
-- MongoDB 7 (or Docker)
-- Docker & Docker Compose (for containerized setup)
+- Java 21+
+- Docker + Docker Compose
+- Optional locally: `mongosh` (for seed script)
 
-## Local Development
+## Quickstart (Local)
 
-### 1. Start MongoDB via Docker
+### Option A: Mixed Setup (MongoDB in Docker, apps local)
+
+1. Start MongoDB:
 
 ```bash
-docker compose up mongodb
+docker compose up -d mongodb
 ```
 
-This starts only the MongoDB container on `localhost:27017`.
-
-### 2. Start the Backend
+2. Start the backend:
 
 ```bash
 cd backend
 ./gradlew bootRun
 ```
 
-Runs on http://localhost:8080 and connects to MongoDB at `localhost:27017` by default.
-
-### 3. Start the Frontend
+3. Start the frontend:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Runs on http://localhost:3000 and talks to the backend at `localhost:8080`.
+Available at:
 
-### Seed the database
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8080
 
-```bash
-mongosh mongodb://localhost:27017/davidfragt seed.js
-```
-
-## Full Docker Setup
-
-To run **everything** (MongoDB, backend, frontend) in containers:
+### Option B: Everything in Docker
 
 ```bash
 docker compose up --build
 ```
 
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:8080
+Available at:
 
-## Testing
+- Frontend: http://localhost:3000
+- Backend: http://localhost:8080
+
+## Seed the Database
+
+From the repository root:
+
+```bash
+mongosh mongodb://localhost:27017/davidfragt ./seed.js
+```
+
+## Configuration
+
+### Backend (key environment variables)
+
+- `MONGODB_URI` (Default: `mongodb://localhost:27017/davidfragt`)
+- `FRONTEND_URL` (Default: `http://localhost:3000`)
+- `ADMIN_USERNAME` (Default: `admin`)
+- `ADMIN_PASSWORD` (Default: `admin`)
+- `LOG_LEVEL` (Default: `DEBUG`)
+
+### Frontend (key environment variables)
+
+- `API_URL` (server-side backend access, for example `http://backend:8080` in Docker network)
+- `PUBLIC_API_URL` (browser-side backend access, for example `http://localhost:8080` locally or `https://api.example.com` in production)
+- `PUBLIC_SITE_URL` (public frontend URL)
+
+## Testing and Quality
 
 ```bash
 # Backend
-cd backend && ./gradlew test
+cd backend
+./gradlew test
 
 # Frontend
-cd frontend && npm test
+cd frontend
+npm run lint
+npm test
 ```
 
-## Production Deployment
+## Production
 
-1. Create a `.env` file:
+For production, this repository uses prebuilt GHCR images via `docker-compose.prod.yml`.
+
+1. Create `.env` in the repository root (example):
 
 ```env
-JWT_SECRET=your-secure-secret-minimum-32-characters
-CORS_ORIGINS=https://your-domain.com
-API_URL=https://api.your-domain.com
+MONGODB_URI=mongodb://mongodb:27017/davidfragt
+
+FRONTEND_DOMAIN=fragen.example.com
+BACKEND_DOMAIN=api.fragen.example.com
+
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=change-me
 ```
 
-2. Deploy:
+2. Start deployment:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 ```
 
+Note: The production compose file expects an external Docker network named `traefik`.
+
+## CI/CD
+
+GitHub Actions runs tests on push/PR and builds multi-arch containers (`linux/amd64`, `linux/arm64`) on pushes to `main` for:
+
+- `ghcr.io/daullmer/david-fragt/frontend`
+- `ghcr.io/daullmer/david-fragt/backend`
+
 ## Project Structure
 
-```
-├── backend/          # Kotlin + Spring Boot API
-├── frontend/         # Next.js frontend
-├── docker-compose.yml       # Dev environment
-├── docker-compose.prod.yml  # Production (GHCR.io images)
-├── seed.js           # MongoDB seed data
-└── .github/workflows/       # CI/CD pipelines
+```text
+.
+├── backend/
+│   ├── src/
+│   └── build.gradle.kts
+├── frontend/
+│   ├── src/
+│   └── package.json
+├── docker-compose.yml
+├── docker-compose.prod.yml
+├── seed.js
+└── .github/workflows/
 ```
