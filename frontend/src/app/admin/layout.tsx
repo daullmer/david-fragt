@@ -4,6 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getAuthMe, authLogout } from "@/lib/api";
+import UnavailableState from "@/components/UnavailableState";
+
+const NAV_LINKS = [
+  { href: "/admin/fragen", label: "Fragen" },
+  { href: "/admin/kategorien", label: "Kategorien" },
+  { href: "/admin/moderation", label: "Moderation" },
+  { href: "/admin/passkeys", label: "🔐 Passkeys" },
+  { href: "/admin/daten", label: "💾 Daten" },
+] as const;
 
 export default function AdminLayout({
   children,
@@ -14,6 +23,7 @@ export default function AdminLayout({
   const router = useRouter();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
   const isLoginPage = pathname === "/admin/login";
 
   useEffect(() => {
@@ -27,10 +37,11 @@ export default function AdminLayout({
           router.replace("/admin/login");
         } else {
           setAuthenticated(true);
+          setBackendUnavailable(false);
         }
       })
       .catch(() => {
-        router.replace("/admin/login");
+        setBackendUnavailable(true);
       });
   }, [isLoginPage, router]);
 
@@ -46,6 +57,17 @@ export default function AdminLayout({
 
   // Still checking auth
   if (authenticated === null) {
+    if (backendUnavailable) {
+      return (
+        <UnavailableState
+          message="Der Admin-Bereich kann das Backend nicht erreichen."
+          retryLabel="Erneut prüfen"
+          onRetry={() => window.location.reload()}
+          homeLink
+        />
+      );
+    }
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <p className="text-gray-400">Laden…</p>
@@ -69,13 +91,7 @@ export default function AdminLayout({
 
           {/* Desktop links */}
           <div className="hidden md:flex items-center gap-6 flex-1">
-            {[
-              { href: "/admin/fragen", label: "Fragen" },
-              { href: "/admin/kategorien", label: "Kategorien" },
-              { href: "/admin/moderation", label: "Moderation" },
-              { href: "/admin/passkeys", label: "🔐 Passkeys" },
-              { href: "/admin/daten", label: "💾 Daten" },
-            ].map(({ href, label }) => (
+            {NAV_LINKS.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
@@ -121,13 +137,7 @@ export default function AdminLayout({
         {/* Mobile dropdown */}
         {menuOpen && (
           <div className="md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 flex flex-col gap-1">
-            {[
-              { href: "/admin/fragen", label: "Fragen" },
-              { href: "/admin/kategorien", label: "Kategorien" },
-              { href: "/admin/moderation", label: "Moderation" },
-              { href: "/admin/passkeys", label: "🔐 Passkeys" },
-              { href: "/admin/daten", label: "💾 Daten" },
-            ].map(({ href, label }) => (
+            {NAV_LINKS.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}

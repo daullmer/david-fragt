@@ -3,11 +3,29 @@
 :root {
   --background: #f7f3ef;
   --foreground: #4a4545;
+  --muted: #9a9090;
+  --muted-light: #b0a8a0;
+  --surface: #ece8e4;
+  --border-warm: #d8d0c8;
+  --accent-dark: #5c4040;
+  --success-bg: #d8e8d8;
+  --success-text: #405c40;
+  --success-muted: #5a7a5a;
+  --error-text: #a04040;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-light: var(--muted-light);
+  --color-surface: var(--surface);
+  --color-border-warm: var(--border-warm);
+  --color-accent-dark: var(--accent-dark);
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-success-muted: var(--success-muted);
+  --color-error-text: var(--error-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

@@ -11,6 +11,7 @@ import {
   startPasskeyRegistration,
   isPasskeySupported,
 } from "@/lib/webauthn";
+import UnavailableState from "@/components/UnavailableState";
 
 interface PasskeyInfo {
   credentialId: string;
@@ -28,6 +29,7 @@ export default function PasskeysPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [passkeySupported, setPasskeySupported] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     setPasskeySupported(isPasskeySupported());
@@ -39,8 +41,11 @@ export default function PasskeysPage() {
     try {
       const keys = await listPasskeys();
       setPasskeys(keys);
+      setLoadError("");
     } catch {
-      // ignore
+      setLoadError(
+        "Die Passkeys konnten nicht geladen werden. Prüfe, ob das Backend läuft."
+      );
     } finally {
       setLoading(false);
     }
@@ -71,8 +76,16 @@ export default function PasskeysPage() {
 
   const handleDelete = async (credentialId: string) => {
     if (!confirm("Passkey wirklich löschen?")) return;
-    await deletePasskey(credentialId);
-    setPasskeys((prev) => prev.filter((p) => p.credentialId !== credentialId));
+    setError("");
+    try {
+      await deletePasskey(credentialId);
+      setPasskeys((prev) => prev.filter((p) => p.credentialId !== credentialId));
+      setSuccess("Passkey gelöscht.");
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Passkey konnte nicht gelöscht werden"
+      );
+    }
   };
 
   const formatDate = (iso: string) => {
@@ -87,6 +100,15 @@ export default function PasskeysPage() {
 
   return (
     <div>
+      {loadError && !loading ? (
+        <UnavailableState
+          compact
+          message={loadError}
+          retryLabel="Passkeys neu laden"
+          onRetry={loadPasskeys}
+        />
+      ) : null}
+
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
           Passkeys ({passkeys.length})
@@ -147,7 +169,7 @@ export default function PasskeysPage() {
 
       {loading ? (
         <p className="text-gray-500 dark:text-gray-400">Laden…</p>
-      ) : passkeys.length === 0 ? (
+      ) : loadError ? null : passkeys.length === 0 ? (
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow p-8 text-center">
           <p className="text-gray-500 dark:text-gray-400">
             Keine Passkeys registriert. Registriere einen Passkey, um dich ohne Passwort anmelden zu können.

@@ -8,8 +8,10 @@ import {
   authPasswordLogin,
   getPasskeyLoginOptions,
   completePasskeyLogin,
+  ApiError,
 } from "@/lib/api";
 import { startPasskeyLogin, isPasskeySupported } from "@/lib/webauthn";
+import UnavailableState from "@/components/UnavailableState";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -20,6 +22,7 @@ export default function AdminLoginPage() {
   const [hasPasskeys, setHasPasskeys] = useState(false);
   const [hasPassword, setHasPassword] = useState(false);
   const [passkeySupported, setPasskeySupported] = useState(false);
+  const [backendUnavailable, setBackendUnavailable] = useState(false);
 
   useEffect(() => {
     setPasskeySupported(isPasskeySupported());
@@ -33,9 +36,10 @@ export default function AdminLoginPage() {
         }
         setHasPasskeys(status.hasPasskeys);
         setHasPassword(status.hasPassword);
+        setBackendUnavailable(false);
       })
       .catch(() => {
-        // Backend not available
+        setBackendUnavailable(true);
       })
       .finally(() => setChecking(false));
   }, [router]);
@@ -50,8 +54,13 @@ export default function AdminLoginPage() {
       if (result.authenticated) {
         router.replace("/admin");
       }
-    } catch {
-      setError("Falsches Passwort");
+    } catch (err) {
+      const isNetworkError = err instanceof ApiError && err.status === null;
+      setError(
+        isNetworkError
+          ? "Backend nicht erreichbar"
+          : "Falsches Passwort"
+      );
     } finally {
       setLoading(false);
     }
@@ -83,6 +92,17 @@ export default function AdminLoginPage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <p className="text-gray-400">Laden…</p>
       </div>
+    );
+  }
+
+  if (backendUnavailable) {
+    return (
+      <UnavailableState
+        message="Der Admin-Bereich ist gerade nicht erreichbar. Prüfe, ob das Backend läuft."
+        retryLabel="Erneut prüfen"
+        onRetry={() => window.location.reload()}
+        homeLink
+      />
     );
   }
 

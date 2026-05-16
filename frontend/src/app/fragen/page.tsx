@@ -1,25 +1,82 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Category, Question } from "@/lib/types";
 import { getAllQuestions, getCategories } from "@/lib/api";
 import { pastelColors } from "@/lib/colors";
+import UnavailableState from "@/components/UnavailableState";
 
 export default function FragenListPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <p className="text-muted">Laden…</p>
+        </div>
+      }
+    >
+      <FragenListContent />
+    </Suspense>
+  );
+}
+
+function FragenListContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterCategoryId, setFilterCategoryId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const filterCategoryId = searchParams.get("category");
+
+  const setFilterCategoryId = (categoryId: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (categoryId) {
+      params.set("category", categoryId);
+    } else {
+      params.delete("category");
+    }
+
+    const nextQuery = params.toString();
+    router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
+      scroll: false,
+    });
+  };
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [q, c] = await Promise.all([getAllQuestions(), getCategories()]);
+      setQuestions(q);
+      setCategories(c);
+      setError(null);
+    } catch {
+      setError(
+        "Die Fragenliste konnte nicht geladen werden. Prüfe, ob das Backend läuft."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    Promise.all([getAllQuestions(), getCategories()])
-      .then(([q, c]) => {
-        setQuestions(q);
-        setCategories(c);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+    load();
+  }, [load]);
+
+  if (error) {
+    return (
+      <UnavailableState
+        message={error}
+        retryLabel="Fragen neu laden"
+        onRetry={load}
+        homeLink
+      />
+    );
+  }
 
   const grouped = categories
     .filter((c) => !filterCategoryId || c.id === filterCategoryId)

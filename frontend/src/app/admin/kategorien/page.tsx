@@ -10,10 +10,12 @@ import {
 } from "@/lib/api";
 import Toast from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import UnavailableState from "@/components/UnavailableState";
 
 export default function KategorienPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editSlug, setEditSlug] = useState("");
@@ -32,6 +34,11 @@ export default function KategorienPage() {
     setLoading(true);
     try {
       setCategories(await getCategories());
+      setLoadError(null);
+    } catch {
+      setLoadError(
+        "Die Kategorien konnten nicht geladen werden. Prüfe, ob das Backend läuft."
+      );
     } finally {
       setLoading(false);
     }
@@ -173,6 +180,13 @@ export default function KategorienPage() {
 
       {loading ? (
         <p className="text-gray-500 dark:text-gray-400">Laden…</p>
+      ) : loadError ? (
+        <UnavailableState
+          compact
+          message={loadError}
+          retryLabel="Kategorien neu laden"
+          onRetry={load}
+        />
       ) : categories.length === 0 ? (
         <p className="text-gray-500 dark:text-gray-400">
           Keine Kategorien vorhanden.

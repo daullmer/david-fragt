@@ -13,6 +13,7 @@ import MarkdownEditor from "@/components/MarkdownEditor";
 import MarkdownContent from "@/components/MarkdownContent";
 import Toast from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import UnavailableState from "@/components/UnavailableState";
 
 export default function FragenPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -29,6 +30,7 @@ export default function FragenPage() {
   const [newFaq, setNewFaq] = useState("");
   const [newCategoryId, setNewCategoryId] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
   const { toast, show } = useToast();
 
@@ -39,6 +41,11 @@ export default function FragenPage() {
       setQuestions(q);
       setCategories(c);
       if (c.length > 0 && !newCategoryId) setNewCategoryId(c[0].id);
+      setLoadError(null);
+    } catch {
+      setLoadError(
+        "Fragen und Kategorien konnten nicht geladen werden. Prüfe, ob das Backend läuft."
+      );
     } finally {
       setLoading(false);
     }
@@ -208,6 +215,13 @@ export default function FragenPage() {
 
       {loading ? (
         <p className="text-gray-500 dark:text-gray-400">Laden…</p>
+      ) : loadError ? (
+        <UnavailableState
+          compact
+          message={loadError}
+          retryLabel="Erneut laden"
+          onRetry={load}
+        />
       ) : filtered.length === 0 ? (
         <p className="text-gray-500 dark:text-gray-400">Keine Fragen.</p>
       ) : (

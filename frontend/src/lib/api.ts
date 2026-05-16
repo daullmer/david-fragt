@@ -1,30 +1,74 @@
 import { Category, Question } from "./types";
 
-let clientApiUrl: string | null = null;
+declare global {
+  interface Window {
+    __API_URL__?: string;
+  }
+}
 
-async function getApiUrl(): Promise<string> {
+function getApiUrl(): string {
   if (typeof window === "undefined") {
     return process.env.API_URL || "http://backend:8080";
   }
-  if (clientApiUrl !== null) return clientApiUrl;
-  const res = await fetch("/api/config");
-  const config = await res.json();
-  const url: string = config.apiUrl || "";
-  clientApiUrl = url;
-  return url;
+  return window.__API_URL__ ?? "";
+}
+
+export class ApiError extends Error {
+  status: number | null;
+
+  constructor(message: string, status: number | null = null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+function toApiError(error: unknown): ApiError {
+  if (error instanceof ApiError) {
+    return error;
+  }
+
+  return new ApiError(
+    error instanceof Error ? error.message : "Backend nicht erreichbar",
+    null
+  );
+}
+
+export function isNotFoundError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404;
+}
+
+export function isUnauthorizedError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
+async function fetchRaw(path: string, init?: RequestInit): Promise<Response> {
+  const base = getApiUrl();
+  let res: Response;
+
+  try {
+    res = await fetch(`${base}${path}`, {
+      cache: "no-store",
+      credentials: "include",
+      ...init,
+    });
+  } catch (error) {
+    throw toApiError(error);
+  }
+
+  if (!res.ok) {
+    throw new ApiError(`API error: ${res.status} ${res.statusText}`, res.status);
+  }
+  return res;
 }
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
-  const base = await getApiUrl();
-  const res = await fetch(`${base}${path}`, {
-    cache: "no-store",
-    credentials: "include",
-    ...init,
-  });
-  if (!res.ok) {
-    throw new Error(`API error: ${res.status} ${res.statusText}`);
-  }
+  const res = await fetchRaw(path, init);
   return res.json() as Promise<T>;
+}
+
+async function fetchApiVoid(path: string, init?: RequestInit): Promise<void> {
+  await fetchRaw(path, init);
 }
 
 // --- Public ---
@@ -43,24 +87,33 @@ export async function getRandomQuestion(
   const params = categorySlug ? `?category=${encodeURIComponent(categorySlug)}` : "";
   try {
     return await fetchApi<Question>(`/api/questions/random${params}`);
-  } catch {
-    return null;
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      return null;
+    }
+    throw error;
   }
 }
 
 export async function getQuestionById(id: string): Promise<Question | null> {
   try {
     return await fetchApi<Question>(`/api/questions/${encodeURIComponent(id)}`);
-  } catch {
-    return null;
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      return null;
+    }
+    throw error;
   }
 }
 
 export async function getDailyQuestion(): Promise<Question | null> {
   try {
     return await fetchApi<Question>("/api/questions/daily");
-  } catch {
-    return null;
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      return null;
+    }
+    throw error;
   }
 }
 
@@ -122,10 +175,8 @@ export async function updateQuestion(
 }
 
 export async function deleteQuestion(id: string): Promise<void> {
-  const base = await getApiUrl();
-  await fetch(`${base}/api/admin/questions/${encodeURIComponent(id)}`, {
+  await fetchApiVoid(`/api/admin/questions/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    credentials: "include",
   });
 }
 
@@ -155,10 +206,8 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: string): Promise<void> {
-  const base = await getApiUrl();
-  await fetch(`${base}/api/admin/categories/${encodeURIComponent(id)}`, {
+  await fetchApiVoid(`/api/admin/categories/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    credentials: "include",
   });
 }
 
@@ -196,15 +245,18 @@ export interface AuthServerStatus {
 }
 
 export async function getAuthMe(): Promise<AuthStatus> {
-  const base = await getApiUrl();
-  const res = await fetch(`${base}/api/auth/me`, { credentials: "include" });
-  return res.json();
+  try {
+    return await fetchApi<AuthStatus>("/api/auth/me");
+  } catch (error) {
+    if (isUnauthorizedError(error)) {
+      return { authenticated: false };
+    }
+    throw error;
+  }
 }
 
 export async function getAuthStatus(): Promise<AuthServerStatus> {
-  const base = await getApiUrl();
-  const res = await fetch(`${base}/api/auth/status`, { credentials: "include" });
-  return res.json();
+  return fetchApi<AuthServerStatus>("/api/auth/status");
 }
 
 export async function authPasswordLogin(password: string): Promise<AuthStatus> {
@@ -216,10 +268,8 @@ export async function authPasswordLogin(password: string): Promise<AuthStatus> {
 }
 
 export async function authLogout(): Promise<void> {
-  const base = await getApiUrl();
-  await fetch(`${base}/api/auth/logout`, {
+  await fetchApiVoid("/api/auth/logout", {
     method: "POST",
-    credentials: "include",
   });
 }
 
@@ -262,9 +312,7 @@ export async function listPasskeys(): Promise<PasskeyInfo[]> {
 }
 
 export async function deletePasskey(credentialId: string): Promise<void> {
-  const base = await getApiUrl();
-  await fetch(`${base}/api/auth/passkeys/${encodeURIComponent(credentialId)}`, {
+  await fetchApiVoid(`/api/auth/passkeys/${encodeURIComponent(credentialId)}`, {
     method: "DELETE",
-    credentials: "include",
   });
 }
