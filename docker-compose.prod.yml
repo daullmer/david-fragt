@@ -33,6 +33,7 @@ services:
     environment:
       API_URL: http://backend:8080
       PUBLIC_API_URL: https://${BACKEND_DOMAIN}
+      PUBLIC_SITE_URL: https://${FRONTEND_DOMAIN}
       HOSTNAME: "0.0.0.0"
     depends_on:
       - backend

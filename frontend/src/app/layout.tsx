@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { getPublicSiteUrl } from "@/lib/serverApi";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,8 +14,20 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getPublicSiteUrl()),
   title: "David fragt",
   description: "Fragen, die zum Reden bringen.",
+  openGraph: {
+    title: "David fragt",
+    description: "Fragen, die zum Reden bringen.",
+    siteName: "David fragt",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "David fragt",
+    description: "Fragen, die zum Reden bringen.",
+  },
 };
 
 export const viewport: Viewport = {

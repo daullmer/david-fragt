@@ -21,6 +21,10 @@ services:
     build: ./frontend
     ports:
       - "3000:3000"
+    environment:
+      API_URL: http://backend:8080
+      PUBLIC_API_URL: http://localhost:8080
+      PUBLIC_SITE_URL: http://localhost:3000
     depends_on:
       - backend
 

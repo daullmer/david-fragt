@@ -24,7 +24,6 @@ export default function FrageClient({ id }: { id: string }) {
       .then((q) => {
         if (q) {
           setQuestion(q);
-          document.title = `${q.text} — David fragt`;
         } else {
           setNotFound(true);
         }
