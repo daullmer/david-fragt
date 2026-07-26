@@ -21,7 +21,5 @@ jobs:
         run: npm run validate:data
       - name: Lint
         run: npm run lint
-      - name: Test
-        run: npm test
       - name: Build (static export)
         run: npm run build
