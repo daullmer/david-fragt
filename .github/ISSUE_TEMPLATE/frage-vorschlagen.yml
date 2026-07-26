@@ -1,0 +1,53 @@
+name: "❓ Suggest a question"
+description: "Suggest a new question for David fragt — no technical knowledge needed."
+title: "New question: "
+labels: ["new-question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a question! You don't need to know Git or JSON for this —
+        just fill in the form and a maintainer will add it to
+        [`src/data/questions.json`](../../blob/main/src/data/questions.json).
+
+        If you're comfortable with Git/GitHub, you can also add the question directly
+        via a pull request — see the [README](../../blob/main/README.md).
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Which existing category fits the question best?
+      options:
+        - "A oder B"
+        - "Ranking"
+        - "Wärst du ..."
+        - "Deep Talk"
+        - "Datefragen"
+        - "Allgemeines?"
+        - "Spaßfrage"
+        - "New category (please describe below)"
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: Question
+      description: The exact wording of the question.
+      placeholder: "e.g. Wärst du lieber unsichtbar oder könntest du fliegen?"
+    validations:
+      required: true
+  - type: textarea
+    id: faq
+    attributes:
+      label: Extra info (optional)
+      description: Additional context or explanation shown below the question.
+      placeholder: "e.g. Allowed answers are ..."
+    validations:
+      required: false
+  - type: input
+    id: new-category
+    attributes:
+      label: Name of the new category (if "New category" was selected above)
+      placeholder: "e.g. Sport"
+    validations:
+      required: false

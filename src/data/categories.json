@@ -1,0 +1,58 @@
+[
+  {
+    "id": "69be5bc948b1115d8e49f8f8",
+    "name": "A oder B",
+    "slug": "a-oder-b",
+    "description": "Entscheide dich zwischen zwei Optionen",
+    "icon": "🆎 ",
+    "sortOrder": 0
+  },
+  {
+    "id": "69be9169b481ff0a119c52a3",
+    "name": "Ranking",
+    "slug": "ranking",
+    "description": "Hier müssen Dinge in ein Ranking gebracht werden",
+    "icon": "🔢",
+    "sortOrder": 0
+  },
+  {
+    "id": "69be5bc948b1115d8e49f8f9",
+    "name": "Wärst du ...",
+    "slug": "wärst-du",
+    "description": "Hypothetische Entscheidungen",
+    "icon": "🫵🏼",
+    "sortOrder": 1
+  },
+  {
+    "id": "69be5bc948b1115d8e49f8fa",
+    "name": "Deep Talk",
+    "slug": "deep-talk",
+    "description": "Tiefgründige Fragen für echte Gespräche",
+    "icon": "💭",
+    "sortOrder": 2
+  },
+  {
+    "id": "69be5bc948b1115d8e49f8fd",
+    "name": "Datefragen",
+    "slug": "datefragen",
+    "description": "Fragen die eigentlich auf ein Date gehören",
+    "icon": "💘",
+    "sortOrder": 5
+  },
+  {
+    "id": "69be8f4c4b834928377f55ee",
+    "name": "Allgemeines?",
+    "slug": "allgemeines",
+    "description": "",
+    "icon": "❔",
+    "sortOrder": 6
+  },
+  {
+    "id": "69be8dc24b834928377f55ed",
+    "name": "Spaßfrage",
+    "slug": "spaßfrage",
+    "description": "Fragen die ein bisschen zu unlustig sind",
+    "icon": "🤡",
+    "sortOrder": 10
+  }
+]

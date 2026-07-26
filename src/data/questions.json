@@ -1,0 +1,308 @@
+[
+  {
+    "id": "69be5bc948b1115d8e49f8fe",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Koffer ausräumen oder stehen lassen?",
+    "faq": "Du kommst nach einem Wochendtrip nach Hause. Der Koffer hat die Größe eines Handgepäckskoffer."
+  },
+  {
+    "id": "69be5bc948b1115d8e49f8ff",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Flugzeug. Fenster-, Gang- oder Mittelplatz?",
+    "faq": "Du bist mit 2 Freunden unterwegs. Das Flugzeug hat eine 3 - 3 Bestuhlung."
+  },
+  {
+    "id": "69be5bc948b1115d8e49f900",
+    "categoryId": "69be8dc24b834928377f55ed",
+    "text": "Wenn ich ne Flasche zudrehe und dann aber nicht mehr auf bekomme. Bin ich zu stark oder zu schwach?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f901",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Einen Handyalarm oder 10.000 für jede Uhrzeit eine?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f902",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Lieber Gastgeber oder Gast?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f903",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Was wärst du lieber? ZIP Datei, Mail Anhang, eine Zelle in Excel?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f904",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Wenn du ein Tier wärst, was für eins?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f905",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Wenn du ein Gebäck wärst, welches? (Weißbrot, Laugenbrötchen, Apfeltasche)",
+    "faq": "Erlaubte Antworten sind Kategorien (Brot) und spezifisches Gebäck (Laugenbrötchen)"
+  },
+  {
+    "id": "69be5bc948b1115d8e49f906",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welche Hundeart wärst du? Oder ne Katze?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f907",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welcher Disney Character wärst du? Prinzessin?",
+    "faq": "Erlaubt sind auch Marvel oder Star Wars Charaktere.\nAlles wofür Disney die Charaktere lizenzieren kann.\n\nViele weibliche Charaktere zählen als Prinzessin (zb Nala von König der Löwen)"
+  },
+  {
+    "id": "69be5bc948b1115d8e49f908",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welche:r Musik Künstler:in wärst du?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f909",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welches Autoteil wärst du?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f90a",
+    "categoryId": "69be5bc948b1115d8e49f8fa",
+    "text": "Was ist für dich Erfolg?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f90b",
+    "categoryId": "69be8dc24b834928377f55ed",
+    "text": "Wieso gibt es kein Verb für Effizienz? Das passt überhaupt nicht zum Adjektiv",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f90c",
+    "categoryId": "69be5bc948b1115d8e49f8fa",
+    "text": "Wie gehst du mit Stille um? Fängst du Gespräche an?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f90d",
+    "categoryId": "69be5bc948b1115d8e49f8fa",
+    "text": "Bist du ein überdurchschnittlich guter Autofahrer? Was macht einen guten Autofahrer aus?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f90e",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Was macht ein Date zu einem Date?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f90f",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Wofür kann man dich bei Wer Wird Millionär anrufen? Bis zu welcher Summe?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f910",
+    "categoryId": "69be5bc948b1115d8e49f8fa",
+    "text": "Was könntest du gleich gut wie Serena Williams?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f911",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Deine Meinung zu Urlaub in Dubai?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f912",
+    "categoryId": "69be5bc948b1115d8e49f8fa",
+    "text": "Was ist deine Meinung zum rosa Trikot der Männer Nationalmannschaft?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f913",
+    "categoryId": "69be5bc948b1115d8e49f8fa",
+    "text": "Was ist für dich ein perfekter Urlaubs(Tag)?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f914",
+    "categoryId": "69be8f4c4b834928377f55ee",
+    "text": "Was war das wertvollste das du jemals gewonnen hast?",
+    "faq": "Von einem Gewinnspiel oder ähnlichem"
+  },
+  {
+    "id": "69be5bc948b1115d8e49f915",
+    "categoryId": "69be9169b481ff0a119c52a3",
+    "text": "Was am einfachsten zu fahren ist: Flugzeug, Hubschrauber, Panzer oder LKW",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f916",
+    "categoryId": "69be8dc24b834928377f55ed",
+    "text": "Du bekommst Zwillinge. Die Namen sind Salz und Pfeffer. Wer bekommt was?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f917",
+    "categoryId": "69be8dc24b834928377f55ed",
+    "text": "Darf man mit ner Übergangsjacke durch ne Unterführung laufen?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f918",
+    "categoryId": "69be8dc24b834928377f55ed",
+    "text": "Bezahlt ein Pfarrer Kirchensteuer?",
+    "faq": null
+  },
+  {
+    "id": "69be5bc948b1115d8e49f919",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Würdest du mich auch mögen wenn ich ein Wurm wäre?",
+    "faq": null
+  },
+  {
+    "id": "69bec1af37f66f0992993708",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Farbige oder Schwarz/Weiß/Graue Autos",
+    "faq": "Kostet alles das gleiche"
+  },
+  {
+    "id": "69c1a50937f66f0992993709",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welcher Wochentag wärst du?",
+    "faq": null
+  },
+  {
+    "id": "69c1a52237f66f099299370a",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welcher Nachtisch wärst du?",
+    "faq": null
+  },
+  {
+    "id": "69c1a56f37f66f099299370b",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Was macht gute Eltern aus?",
+    "faq": null
+  },
+  {
+    "id": "69c84c5737f66f099299370c",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Silber oder Gold",
+    "faq": null
+  },
+  {
+    "id": "69c84cb137f66f099299370d",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Welches Besteck wärst du?",
+    "faq": null
+  },
+  {
+    "id": "69cbec9237f66f099299370e",
+    "categoryId": "69be8f4c4b834928377f55ee",
+    "text": "In wie vielen Betten hast du bisher in deinem Leben geschlafen?",
+    "faq": null
+  },
+  {
+    "id": "69d0121a37f66f099299370f",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welcher Drink wärst du?",
+    "faq": null
+  },
+  {
+    "id": "69dbbaf894e1f143cffa0778",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Was motiviert dich",
+    "faq": null
+  },
+  {
+    "id": "69e685fd94e1f143cffa0779",
+    "categoryId": "69be8f4c4b834928377f55ee",
+    "text": "Wann fängst du für einen Urlaub an zu packen?",
+    "faq": null
+  },
+  {
+    "id": "6a08d3cea82b5e217f86e061",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Bier oder Wein?",
+    "faq": null
+  },
+  {
+    "id": "6a08d3d7a82b5e217f86e062",
+    "categoryId": "69be5bc948b1115d8e49f8f8",
+    "text": "Wein oder Aperol?",
+    "faq": null
+  },
+  {
+    "id": "6a08d402a82b5e217f86e063",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "In welcher Trash TV Sendung siehst du dich am ehesten?",
+    "faq": "„Keine“ ist nicht erlaubt"
+  },
+  {
+    "id": "6a08d421a82b5e217f86e064",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Würdest du eher zum Bachelor oder Bachelorette gehen?",
+    "faq": null
+  },
+  {
+    "id": "6a08d4cca82b5e217f86e065",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Würdest du dir ein Partner Tattoo stechen lassen?",
+    "faq": "Entweder das gleiche, oder zB den Namen von Partner:in"
+  },
+  {
+    "id": "6a3ab23ba82b5e217f86e066",
+    "categoryId": "69be8f4c4b834928377f55ee",
+    "text": "Ist dir wichtig wo der Reißverschluss an deiner Bettdecke ist?\nWenn ja, wo?",
+    "faq": null
+  },
+  {
+    "id": "6a3ab24da82b5e217f86e067",
+    "categoryId": "69be5bc948b1115d8e49f8f9",
+    "text": "Welche Superkraft hättest du gerne für eine Woche?",
+    "faq": null
+  },
+  {
+    "id": "6a3ab26da82b5e217f86e068",
+    "categoryId": "69be8dc24b834928377f55ed",
+    "text": "Gegen welches Tier würdest du im Zweikampf gerade noch so gewinnen?",
+    "faq": null
+  },
+  {
+    "id": "6a3c857ba82b5e217f86e069",
+    "categoryId": "69be8f4c4b834928377f55ee",
+    "text": "Wenn du nur noch ein Getränk bis ans Ende deines Lebens trinken könntest, welches wäre das?",
+    "faq": null
+  },
+  {
+    "id": "6a3ee622272d5104cc6a957e",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Glaubst du an Sternzeichen?",
+    "faq": null
+  },
+  {
+    "id": "6a4576d0272d5104cc6a9580",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Wenn du ein Buch empfehlen müsstest, welches wäre das?",
+    "faq": null
+  },
+  {
+    "id": "6a45775a272d5104cc6a9581",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Kannst du Abseits erklären?",
+    "faq": null
+  },
+  {
+    "id": "6a46d2b8272d5104cc6a9582",
+    "categoryId": "69be5bc948b1115d8e49f8fd",
+    "text": "Lieblingsfarbe?",
+    "faq": null
+  }
+]
